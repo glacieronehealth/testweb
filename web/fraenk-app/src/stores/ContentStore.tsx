@@ -11,8 +11,6 @@ export class ContentStore {
   }
 
   async loadJson(url: string) {
-    console.log("HALLO ContentStore loadJson()");
-
     this.loading = true;
     this.error = null;
     try {

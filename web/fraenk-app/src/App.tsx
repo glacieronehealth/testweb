@@ -8,14 +8,15 @@ import Page from './components/Page.tsx'
 
 function App() {
     const contentStore = rootStore.contentStore;
+    const modeStore = rootStore.modeStore;
 
     contentStore.loadJson("/fraenk.json");
-    const rootNode = contentStore.root;
+    modeStore.loadJson("/app-mode.json");
 
     return  (
         <div>
             <Header/>
-            <Page node={rootNode | {"props": {"value":""}}} />
+            <Page/>
             <Footer/>
         </div>
         );

@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./fraenk-app/dist');
+const MODE_FILE = '/app-mode.json';
 const UPLOAD_DIR = path.resolve('./uploads');
 
 const MIME = {
@@ -57,6 +58,9 @@ const server = http.createServer(async (req, res) => {
 
     // 1. GET <path> -> statische Datei aus PUBLIC_DIR laden
     if (req.method === 'GET') {
+      if (url.pathname === MODE_FILE) {
+        return sendJson(res, 200, "dev");
+      }
       const target = safeJoin(PUBLIC_DIR, url.pathname === '/' ? 'index.html' : url.pathname);
       if (!target) {
         return sendJson(res, 403, { error: 'Forbidden' });

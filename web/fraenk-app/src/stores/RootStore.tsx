@@ -1,11 +1,14 @@
 import { createContext, useContext } from 'react';
 import { ContentStore } from './ContentStore';
+import { ModeStore } from './ModeStore';
 
 export class RootStore {
   contentStore: ContentStore;
+  modeStore: ModeStore;
 
   constructor() {
     this.contentStore = new ContentStore();
+    this.modeStore = new ModeStore();
   }
 }
 

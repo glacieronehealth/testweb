@@ -1,4 +1,10 @@
-# React + TypeScript + Vite
+# Running the project
+The project is rendered in production mode if deployed to a normal web server or if run with `yarn dev [--host]`. Default port for `yarn dev ...` is 5173. After building the project with `yarn build` one can run the project in development mode by starting `node ./server.js &` in the parent directory. `server.js` will listen on port 8080. Once, the `server.js` process will be able to manipulate files in the "public" directory and thus to change the content of the static site. 
+
+'''NOTE #1: This is work in progress'''
+'''NOTE #2: For security reasons, always run the project in a docker container (see `../../run.sh`).'''
+
+# Original React + TypeScript + Vite Info
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
