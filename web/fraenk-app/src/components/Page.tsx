@@ -17,8 +17,7 @@ const Page = observer(() => {
     }
 
     const node = contentStore.root;
-    const style = modeStore.mode === "production" ? "pageBody" : "devPageBody";
-    console.log("Using style: " + style);
+    const style = modeStore.isProduction() ? "pageBody" : "devPageBody";
     const props = node?.props || { value: "" };
 
     return <div className={style}>{String(props.value)}</div>;

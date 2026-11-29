@@ -18,4 +18,8 @@ export class ModeStore {
     } catch (err) {
     }
   }
+
+  isProduction() {
+    return this.mode === "production";
+  }
 }
