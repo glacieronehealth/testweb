@@ -10,31 +10,26 @@ The app's render mode is controlled by the value in `public/app-mode.json`:
 Note: End users never need to edit this file manually. The `../server.js` script automatically switches the mode to "dev" for the editing session. `yarn build` will always set the `"production"` default. During component development, it can be set to `"dev"` via the `APP_MODE` environment variable.
 
 # Workflow
-
-## Component development
-1. Develop or adjust React components using the Vite dev server:
+## 1. Component development
+Develop or adjust React components using the Vite dev server:
 
     yarn dev [--host]    # default port: 5173
 
 You may want to set the `APP_MODE` environment variable to `dev` to see the components in dev mode. Unset `APP_MODE` or set it to `production` to get the layout of the static site.
 
 
-2. Compile the project:
+## 2. Compile the project:
 
     yarn build           # output → `dist/`
 
-
-3. Content editing
-
+## 3. Content editing
 After building, start the content-editing server (located in the parent directory):
 
     node ../server.js    # listens on port 8080
 
 The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files.
 
-
-4. Deploy
-
+## 4. Deploy
 When the content is final, rebuild (see 2) and serve the `dist/` directory from any standard web server. The result is a fully static site with no server-side runtime, which drastically reduces the attack surface and the risk of security vulnerabilities.
 
 
