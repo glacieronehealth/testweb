@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev":"node -e \"require('fs').writeFileSync('public/app-mode.json', JSON.stringify(process.env.APP_MODE || 'production'))\"",
     "dev": "vite",
+    "prebuild": "node -e \"require('fs').writeFileSync('public/app-mode.json', JSON.stringify('production'))\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
