@@ -18,4 +18,12 @@ export class EditorStore {
   isEditing(id: string): boolean {
     return this.selectedId === id;
   }
+
+  toggleEditing(id: string) {
+    // Ignore the request while a different node is in edit mode.
+    if (this.selectedId !== null && this.selectedId !== id) {
+      return;
+    }
+    this.selectedId = this.selectedId === id ? null : id;
+  }
 }

@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev":"node -e \"require('fs').writeFileSync('public/app-mode.json', JSON.stringify(process.env.APP_MODE || 'production'))\"",
+    "predev": "node -e \"require('fs').writeFileSync('public/app-mode.json', JSON.stringify(process.env.APP_MODE || 'production'))\"",
     "dev": "vite",
     "prebuild": "node -e \"require('fs').writeFileSync('public/app-mode.json', JSON.stringify('production'))\"",
     "build": "tsc -b && vite build",
@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "lucide-react": "^1.84.0",
     "mobx": "^7.1.7",
     "mobx-react-lite": "^5.1.4",
     "react": "^19.3.1",

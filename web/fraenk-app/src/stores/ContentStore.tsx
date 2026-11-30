@@ -50,6 +50,24 @@ export class ContentStore {
       parent.children = parent.children.filter(c => c.id !== childId);
   }
 
+  removeNode(id: string) {
+    // The root node cannot be removed (yet).
+    if (this.root?.id === id) return;
+    const parent = this.findParent(id);
+    if (parent?.children)
+      parent.children = parent.children.filter(c => c.id !== id);
+  }
+
+  findParent(id: string, current: TreeNode | null = this.root): TreeNode | null {
+    if (!current) return null;
+    for (const child of current.children ?? []) {
+      if (child.id === id) return current;
+      const found = this.findParent(id, child);
+      if (found) return found;
+    }
+    return null;
+  }
+
   findNode(id: string, current: TreeNode | null = this.root): TreeNode | null {
     if (!current) return null;
     if (current.id === id) return current;
