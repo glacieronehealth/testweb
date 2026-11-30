@@ -1,6 +1,6 @@
 {
-    "id": "1",
+    "id": "fdd1dab5-12ff-4fcd-bb03-0217075daa75",
     "type": "text",
-    "props": {"id":"2", "value":"Hallo Fraenk"},
+    "props": {"value":"Hallo Fraenk"},
     "children": []
 }

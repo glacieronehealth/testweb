@@ -33,6 +33,33 @@ export class ContentStore {
     node.type = nextType;
   }
 
+  updateNodeProps(id: string, patch: Record<string, unknown>) {
+    const node = this.findNode(id);
+    if (node?.props) Object.assign(node.props, patch);
+  }
+
+  addChild(parentId: string, child: TreeNode) {
+    const parent = this.findNode(parentId);
+    if (!parent) return;
+    (parent.children ??= []).push(child);
+  }
+
+  removeChild(parentId: string, childId: string) {
+    const parent = this.findNode(parentId);
+    if (parent?.children)
+      parent.children = parent.children.filter(c => c.id !== childId);
+  }
+
+  findNode(id: string, current: TreeNode | null = this.root): TreeNode | null {
+    if (!current) return null;
+    if (current.id === id) return current;
+    for (const child of current.children ?? []) {
+      const found = this.findNode(id, child);
+      if (found) return found;
+    }
+    return null;
+  }
+
   toPlainJson() {
     return toJS(this.root);
   }
