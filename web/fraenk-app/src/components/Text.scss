@@ -20,6 +20,13 @@
   gap: 4px;
 }
 
+.textEditor {
+  .ProseMirror {
+    outline: none;
+    min-height: 1.4em;
+  }
+}
+
 .control {
   padding: 2px;
   border: none;

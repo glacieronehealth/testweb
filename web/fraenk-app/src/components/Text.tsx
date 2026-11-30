@@ -1,15 +1,16 @@
 import "./Text.scss"
+import { Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
 import { useStores } from '../stores/RootStore';
 import { observer } from 'mobx-react-lite';
 import type { TreeNode } from '../interfaces/TreeNode.tsx';
+import { valueOf } from '../interfaces/TreeNode.tsx';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import type { ControlHandlers } from '../interfaces/ControlHandlers.ts';
 import { Pencil, Trash2 } from './icons';
 
-function valueOf(node: TreeNode): string {
-    return String(node.props?.value ?? "");
-}
+// Loaded on demand: the editor is only needed in dev mode, never in production.
+const TextEditing = lazy(() => import('./TextEditing.tsx'));
 
 function renderControls(handlers: ControlHandlers) {
     return (
@@ -24,16 +25,27 @@ function renderControls(handlers: ControlHandlers) {
     );
 }
 
+function renderValue(node: TreeNode) {
+    return <div className="textValue" dangerouslySetInnerHTML={{ __html: valueOf(node) }} />;
+}
+
 function renderProduction(node: TreeNode) {
-    return <div className="text">{valueOf(node)}</div>;
+    return <div className="text">{renderValue(node)}</div>;
 }
 
 function renderDev(node: TreeNode, controls: ReactNode) {
-    return <div className="devText">{valueOf(node)}{controls}</div>;
+    return <div className="devText">{renderValue(node)}{controls}</div>;
 }
 
 function renderDevEditing(node: TreeNode, controls: ReactNode) {
-    return <div className="devTextEditing">{valueOf(node)}{controls}</div>;
+    return (
+        <div className="devTextEditing">
+            <Suspense fallback={renderValue(node)}>
+                <TextEditing key={node.id} node={node} />
+            </Suspense>
+            {controls}
+        </div>
+    );
 }
 
 const Text = observer(({ node }: NodeComponentProps) => {

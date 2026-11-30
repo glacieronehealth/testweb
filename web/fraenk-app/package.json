@@ -12,6 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "lucide-react": "^1.84.0",
     "mobx": "^7.1.7",
     "mobx-react-lite": "^5.1.4",

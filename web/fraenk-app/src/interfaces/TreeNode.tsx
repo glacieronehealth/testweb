@@ -6,3 +6,7 @@ export interface TreeNode {
   children?: TreeNode[];
 }
 
+export function valueOf(node: TreeNode): string {
+  return String(node.props?.value ?? "");
+}
+
