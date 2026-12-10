@@ -641,6 +641,11 @@
   resolved "https://registry.yarnpkg.com/@tiptap/extension-floating-menu/-/extension-floating-menu-3.35.1.tgz#e995581ca035ae5b7c7ccc614d7c3799c1318db2"
   integrity sha512-AO5QWD6HaYysGd6FYIugwSckqCcNUw0tnVkYyjeHkyGDkUMGcgvsQMuh9JvfwP3TBGGIsPikmrBMtGAG0PXQwA==
 
+"@tiptap/extension-font-family@3.35.1":
+  version "3.35.1"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-font-family/-/extension-font-family-3.35.1.tgz#204a5de24cacefd236258ce1911edcbfb8d5921a"
+  integrity sha512-fi90VmmW5X9NlvTWN0gU7RL6ytsMaQyz4TwTnoopngygN6p6vV8xLQDGG3nOdU9PqPNUU2Vf9HhQXVs4G0Ir1A==
+
 "@tiptap/extension-gapcursor@3.35.1":
   version "3.35.1"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-gapcursor/-/extension-gapcursor-3.35.1.tgz#1d871484c139416d2ced8591b9c29b89ea3af447"
@@ -702,6 +707,26 @@
   version "3.35.1"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-strike/-/extension-strike-3.35.1.tgz#f1c223e226b1b2211c3586cd4741e7c40b7666fb"
   integrity sha512-7LI02nMl7s9FsQ3OuRMaX5VWCn28cl443vC/EVUrXs4BiD4/y1/44JhlWUXi9gF0EYfeC7+O1HGh8vK5A92CSw==
+
+"@tiptap/extension-subscript@3.35.1":
+  version "3.35.1"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-subscript/-/extension-subscript-3.35.1.tgz#658c757cb973788cbc138bf041e8100e0dfd64a0"
+  integrity sha512-citKJn8OfeEbrW5HMG4SNzwHXgvp+eYL8OZ+J4Gelbqn8m3qTkHf+c2j6S3ZMB483mzkh4+HgRs5jmcnik1DuA==
+
+"@tiptap/extension-superscript@3.35.1":
+  version "3.35.1"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-superscript/-/extension-superscript-3.35.1.tgz#6635977a38fab35998982e099746d288938e0e50"
+  integrity sha512-F9MiiBHHD5o1PqkO1gOnSzzbg2RTVoZtKEfYB4oQ21l6pMAj1GqiRNL/Dp6bNPrIbsq8r7HRMhNfwQIza2pWWg==
+
+"@tiptap/extension-text-align@3.35.1":
+  version "3.35.1"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-text-align/-/extension-text-align-3.35.1.tgz#8c472146c8c17fe2f7a8489c396a9dc61cabb48d"
+  integrity sha512-YS5S7X0Y/GkM99/HSi1++9+WMw94FpzD0z2bNQRmSjaPR9uKrC487udoa3+AUBUrkxwB07H5ns1TU6zhVHYvFA==
+
+"@tiptap/extension-text-style@3.35.1":
+  version "3.35.1"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-text-style/-/extension-text-style-3.35.1.tgz#606294d727312f76d909b611df311c018c888706"
+  integrity sha512-jcIdmlnaqFIX1USzPU4UmLF/l6cqY+cGZ/Jy+TH3lDICzfrkhS+YH4JUnLdHpamkqP/UP/CE573B93i+yuAm7A==
 
 "@tiptap/extension-text@3.35.1":
   version "3.35.1"
@@ -1119,6 +1144,21 @@ escape-string-regexp@^4.0.0:
   version "4.0.0"
   resolved "https://registry.yarnpkg.com/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz#14ba83a5d373e3d311e5afca29cf5bfad965bf34"
   integrity sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==
+
+eslint-plugin-react-dom@^5.30.8:
+  version "5.30.8"
+  resolved "https://registry.yarnpkg.com/eslint-plugin-react-dom/-/eslint-plugin-react-dom-5.30.8.tgz#a8776b1a24524c4d0d4878d304cd457ca4cd2ba5"
+  integrity sha512-vkNQc9pttohHz4+xE8VCrD9lYUugq/KL0flXPZ34+6AMbhmwQOOPogWuvFHC3W7BQrluAEVs0eIe5nD/k4ZBgA==
+  dependencies:
+    "@eslint-react/ast" "5.30.8"
+    "@eslint-react/eslint" "5.30.8"
+    "@eslint-react/jsx" "5.30.8"
+    "@eslint-react/shared" "5.30.8"
+    "@eslint-react/var" "5.30.8"
+    "@typescript-eslint/types" "^8.74.0"
+    "@typescript-eslint/utils" "^8.74.0"
+    compare-versions "^6.1.1"
+    ts-pattern "^5.9.2"
 
 eslint-plugin-react-hooks@^7.1.1:
   version "7.1.1"
