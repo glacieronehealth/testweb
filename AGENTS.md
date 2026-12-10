@@ -20,9 +20,9 @@ Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) tur
 /work
 ├── AGENTS.md            ← this file
 ├── server.js            ← content-editing server (plain Node, no deps) — see below
-├── run.sh, Dockerfile   ← planned at this level; currently live in the PARENT folder of /work
-│                          (outside this container's project tree) and will be moved in
-│                          during the project cleanup — do not create them
+├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)
+├── Dockerfile           ← Dockerfile for the node:24 container
+│
 └── fraenk-app/          ← the Vite + React + TypeScript app (yarn)
     ├── public/
     │   ├── fraenk.json     ← the content file (single site, single page for now)
@@ -130,6 +130,5 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 - ESLint config: `fraenk-app/eslint.config.js`
 
 ## Things to note
- 1.  README.md: currently, the server.js script resolves the folder ./fraenk-app/dist relative to the current working directory and must therefore be run from the directory where it resides.
- 2.  ModeStore.loadJson  has an empty  catch  (silent failure) — noted as a minor gap.
- 3.  server.js  binds  0.0.0.0  — documented as "don't expose beyond trusted networks". 
+ 1.  ModeStore.loadJson  has an empty  catch  (silent failure) — noted as a minor gap.
+ 2.  server.js  binds  0.0.0.0  — documented as "don't expose beyond trusted networks".
