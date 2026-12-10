@@ -1,0 +1,8 @@
+This branch keeps the information gathered during evaluation of 
+similar projects like
+
+- Tina CMS
+- Sveltia
+- (11ty was looked at but not really tested)
+
+The intention is to get that information out of the main branch
