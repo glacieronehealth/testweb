@@ -17,7 +17,7 @@ const TextEditing = ({ node }: NodeComponentProps) => {
     const { contentStore, formatStore } = useStores();
 
     const editor = useEditor({
-        extensions: [StarterKit, TextAlign, Subscript, Superscript, TextStyle, FontFamily],
+        extensions: [StarterKit, TextAlign.configure({ types: ['heading', 'paragraph'] }), Subscript, Superscript, TextStyle, FontFamily],
         content: valueOf(node),
         onUpdate: ({ editor }) => {
             contentStore.updateNodeProps(node.id, { value: editor.getHTML() });

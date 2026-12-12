@@ -28,7 +28,7 @@ You may want to set the `APP_MODE` environment variable to `dev` to see the comp
 ## 3. Content editing
 After building, start the content-editing server (located in the parent directory):
 
-    node ../server.js    # listens on port 8080
+    node ./server.js    # listens on port 8080
 
 The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files. The script must be run from the directory where it resides (it resolves `./fraenk-app/dist` relative to the current directory).
 
