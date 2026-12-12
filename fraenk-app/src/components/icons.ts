@@ -14,11 +14,13 @@ export {
     Pencil,
     Quote,
     Redo2,
+    Save,
     Strikethrough,
     Subscript,
     Superscript,
     Trash2,
     Type,
+    X,
     Undo2,
     Underline,
 } from 'lucide-react';

@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Saves go to server.js (run with --component-dev) during component development.
+    proxy: { '/api': process.env.API_TARGET ?? 'http://localhost:8080' },
     allowedHosts: process.env.ALLOWED_HOSTS
       ? process.env.ALLOWED_HOSTS.split(',')
       : undefined,

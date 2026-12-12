@@ -7,6 +7,19 @@ const PUBLIC_DIR = path.resolve('./fraenk-app/dist');
 const MODE_FILE = '/app-mode.json';
 const UPLOAD_DIR = path.resolve('./uploads');
 
+// Target directory for saved page JSON files.
+//   (default) / --dev        -> fraenk-app/dist
+//   --component-dev          -> fraenk-app/public
+//   --component-dev=<dir>    -> <dir>
+function resolveContentDir(args) {
+  const flag = args.find((a) => a === '--dev' || a === '--component-dev' || a.startsWith('--component-dev='));
+  if (!flag || flag === '--dev') return PUBLIC_DIR;
+  const dir = flag.slice('--component-dev='.length);
+  return path.resolve(dir || './fraenk-app/public');
+}
+const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
+const PAGE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -52,6 +65,28 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+// Overwrites an existing page file; pageId is a logical name, never a path.
+async function savePage(res, payload) {
+  const { pageId, content } = payload;
+  if (typeof pageId !== 'string' || !PAGE_ID_RE.test(pageId)) {
+    return sendJson(res, 400, { error: 'Invalid pageId' });
+  }
+  if (!content || typeof content !== 'object' || typeof content.id !== 'string' || typeof content.type !== 'string') {
+    return sendJson(res, 400, { error: 'Invalid content' });
+  }
+  const target = safeJoin(CONTENT_DIR, `${pageId}.json`);
+  if (!target) return sendJson(res, 403, { error: 'Forbidden' });
+  try {
+    await fs.access(target);
+  } catch {
+    return sendJson(res, 404, { error: 'Unknown page' });
+  }
+  const tmp = `${target}.${process.pid}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(content, null, 4) + '\n', 'utf8');
+  await fs.rename(tmp, target);
+  return sendJson(res, 200, { ok: true, pageId });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
@@ -94,8 +129,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, { ok: true, time: new Date().toISOString() });
 
         case 'save-item':
-          // Hier lokal z. B. JSON/Markdown in ein festes Verzeichnis schreiben
-          return sendJson(res, 200, { ok: true, received: payload.id ?? null });
+          return await savePage(res, payload);
 
         default:
           return sendJson(res, 400, { error: 'Unknown action' });

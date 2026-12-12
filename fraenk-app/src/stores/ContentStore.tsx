@@ -1,13 +1,70 @@
 import { makeAutoObservable, runInAction, toJS } from 'mobx';
 import type { TreeNode } from "../interfaces/TreeNode.tsx";
+import type { ContentPersistence } from "../interfaces/ContentPersistence.ts";
+import { HttpContentPersistence } from "../adapters/HttpContentPersistence.ts";
 
 export class ContentStore {
   root: TreeNode | null = null;
   loading = false;
   error: string | null = null;
+  saveError: string | null = null;
+  saving = false;
+  pageId = 'fraenk';
+  // Bumped on restore so editors re-initialise from the restored content.
+  revision = 0;
+  // Last loaded or saved state; cancel reverts to it.
+  private snapshot: TreeNode | null = null;
 
-  constructor() {
-    makeAutoObservable(this);
+  private readonly persistence: ContentPersistence;
+
+  constructor(persistence: ContentPersistence = new HttpContentPersistence()) {
+    this.persistence = persistence;
+    makeAutoObservable<ContentStore, 'snapshot' | 'persistence'>(this, {
+      snapshot: false,
+      persistence: false,
+    });
+  }
+
+  async save(): Promise<boolean> {
+    const content = this.toPlainJson();
+    if (!content) return false;
+    this.saving = true;
+    this.saveError = null;
+    try {
+      await this.persistence.savePage(this.pageId, content);
+      runInAction(() => {
+        this.snapshot = content;
+        this.saving = false;
+      });
+      return true;
+    } catch (err) {
+      runInAction(() => {
+        this.saveError = err instanceof Error ? err.message : 'Save error';
+        this.saving = false;
+      });
+      return false;
+    }
+  }
+
+  // Deletion is persisted immediately; if saving fails it is rolled back.
+  async removeNodeAndSave(id: string): Promise<boolean> {
+    const before = this.toPlainJson();
+    this.removeNode(id);
+    const ok = await this.save();
+    if (!ok && before) {
+      runInAction(() => {
+        this.root = before;
+        this.revision++;
+      });
+    }
+    return ok;
+  }
+
+  cancelChanges() {
+    if (!this.snapshot) return;
+    this.root = structuredClone(this.snapshot);
+    this.saveError = null;
+    this.revision++;
   }
 
   async loadJson(url: string) {
@@ -19,6 +76,8 @@ export class ContentStore {
       const data = (await res.json()) as TreeNode;
       runInAction(() => {
         this.root = data;
+        this.snapshot = structuredClone(data);
+        this.pageId = url.split('/').pop()?.replace(/\.json$/, '') ?? this.pageId;
         this.loading = false;
       });
     } catch (err) {

@@ -45,3 +45,14 @@
     background-color: #eee;
   }
 }
+
+.saveError {
+  color: #b00;
+  font-size: 0.8em;
+  align-self: center;
+}
+
+.control:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
