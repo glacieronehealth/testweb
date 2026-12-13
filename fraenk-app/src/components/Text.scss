@@ -1,25 +1,3 @@
-.text {
-  background-color: #fff;
-}
-
-.devText {
-  background-color: #dff;
-  position: relative;
-}
-
-.devTextEditing {
-  background-color: #fdd;
-  position: relative;
-}
-
-.textControls {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  display: flex;
-  gap: 4px;
-}
-
 .textEditor {
   display: flex;
   flex-direction: column;
@@ -29,30 +7,4 @@
     outline: none;
     min-height: 1.4em;
   }
-}
-
-.control {
-  padding: 2px;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
-  color: #444;
-  cursor: pointer;
-  line-height: 0;
-
-  &:hover {
-    color: #000;
-    background-color: #eee;
-  }
-}
-
-.saveError {
-  color: #b00;
-  font-size: 0.8em;
-  align-self: center;
-}
-
-.control:disabled {
-  opacity: 0.4;
-  cursor: default;
 }

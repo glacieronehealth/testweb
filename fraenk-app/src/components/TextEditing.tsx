@@ -11,6 +11,7 @@ import { TipTapAdapter } from '../adapters/TipTapAdapter.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import { valueOf } from '../interfaces/TreeNode.tsx';
 import EditorMenu from './EditorMenu';
+import './Text.scss';
 
 const TextEditing = ({ node }: NodeComponentProps) => {
 

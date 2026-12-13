@@ -3,20 +3,15 @@ import { useStores } from '../stores/RootStore';
 import { observer } from 'mobx-react-lite';
 import { Fragment } from 'react';
 import type { TreeNode } from '../interfaces/TreeNode.tsx';
-import Text from './Text.tsx';
+import { componentFor } from './nodeRegistry.ts';
 
 function renderNode(node: TreeNode) {
-    switch (node.type) {
-        case "text":
-            return <Text key={node.id} node={node} />;
-        case "section":
-        case "list":
-            // No dedicated component yet — render the children directly.
-            // Replace with <Section .../> / <List .../> once they exist.
-            return <Fragment key={node.id}>{node.children?.map(renderNode)}</Fragment>;
-        default:
-            return null;
+    const Component = componentFor(node.type);
+    if (Component) {
+        return <Component key={node.id} node={node} />;
     }
+    // No dedicated component yet (section, list) — render the children directly.
+    return <Fragment key={node.id}>{node.children?.map(renderNode)}</Fragment>;
 }
 
 const Page = observer(() => {
