@@ -19,14 +19,14 @@ const MOVE_BUTTONS: { kind: MoveKind; title: string; icon: ReactNode }[] = [
 ];
 
 const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
-    const { isEditing, isRoot, saving, error } = actions;
+    const { isEditing, isFixed, saving, error } = actions;
 
-    if (!canEdit && isRoot) return null;
+    if (!canEdit && isFixed) return null;
 
     return (
         <div className="nodeControls">
             {error && <span className="saveError" role="alert">Failed: {error}</span>}
-            {!isEditing && !isRoot && MOVE_BUTTONS.map(({ kind, title, icon }) => (
+            {!isEditing && !isFixed && MOVE_BUTTONS.map(({ kind, title, icon }) => (
                 <ControlButton key={kind} title={title} icon={icon} disabled={!actions.canMove(kind)} onClick={() => { actions.move(kind); }} />
             ))}
             {canEdit && (isEditing ? (
@@ -37,7 +37,7 @@ const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
             ) : (
                 <ControlButton title="Edit" icon={<Pencil size={CONTROL_ICON_SIZE} />} onClick={actions.edit} />
             ))}
-            {!isRoot && (
+            {!isFixed && (
                 <ControlButton title="Delete" icon={<Trash2 size={CONTROL_ICON_SIZE} />} disabled={isEditing && saving} onClick={actions.remove} />
             )}
         </div>

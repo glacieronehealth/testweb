@@ -21,7 +21,7 @@ export function useNodeActions(node: TreeNode): NodeActions {
 
     return {
         isEditing,
-        isRoot: contentStore.isRoot(node.id),
+        isFixed: contentStore.isFixed(node.id),
         saving: contentStore.saving,
         error: isEditing ? contentStore.saveError : actionError,
         revision: contentStore.revision,

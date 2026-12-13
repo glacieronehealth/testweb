@@ -1,4 +1,4 @@
-import './Section.scss';
+import './Container.scss';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
@@ -6,17 +6,18 @@ import AddNode from './AddNode.tsx';
 import NodeFrame from './NodeFrame.tsx';
 import NodeRenderer from './NodeRenderer.tsx';
 
-const Section = observer(({ node }: NodeComponentProps) => {
+// A node that stacks other nodes vertically (sections and panel cells), with a control to add more.
+const Container = observer(({ node }: NodeComponentProps) => {
     const { modeStore } = useStores();
 
     return (
         <NodeFrame node={node} container>
-            <div className="sectionBody">
+            <div className="containerBody">
                 {node.children?.map((child) => <NodeRenderer key={child.id} node={child} />)}
-                {!modeStore.isProduction() && <AddNode parentId={node.id} />}
+                {!modeStore.isProduction() && <AddNode parent={node} />}
             </div>
         </NodeFrame>
     );
 });
 
-export default Section;
+export default Container;

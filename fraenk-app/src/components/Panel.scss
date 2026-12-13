@@ -1,0 +1,18 @@
+// Mobile first: all cells are stacked in one column. From the breakpoint on, the cells
+// are laid out in the columns given by the node (--panel-columns, set in PanelGrid.tsx).
+$panel-breakpoint: 640px;
+
+.panelGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+
+  @media (min-width: $panel-breakpoint) {
+    grid-template-columns: var(--panel-columns);
+  }
+}
+
+.node--dev > .panelGrid,
+.node--editing .panelGrid {
+  padding: 8px 8px 24px;
+}

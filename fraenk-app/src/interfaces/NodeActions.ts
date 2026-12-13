@@ -3,8 +3,8 @@ import type { MoveKind } from './TreeNode.ts';
 // State and actions that the generic node frame needs to offer its controls.
 export interface NodeActions {
     isEditing: boolean;
-    // The root node can neither be deleted nor moved.
-    isRoot: boolean;
+    // Fixed nodes (the root, panel cells) can neither be deleted nor moved.
+    isFixed: boolean;
     saving: boolean;
     // Why the last save or structural change of this node failed, if it did.
     error: string | null;

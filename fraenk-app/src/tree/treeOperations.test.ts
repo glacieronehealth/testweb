@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 import {
-    canHaveChildren, canMove, findNode, findParent, insertChild, move, moveNode, removeNode,
+    acceptsChild, canHaveChildren, canMove, findNode, findParent, insertChild, isFixed, move, moveNode, removeNode,
 } from './treeOperations.ts';
 
 function node(id: string, type: NodeType = 'text', children?: TreeNode[]): TreeNode {
@@ -158,6 +158,70 @@ describe('canMove', () => {
         for (const id of ids) {
             for (const kind of ['up', 'down', 'indent', 'outdent'] as const) {
                 expect(canMove(sampleTree(), id, kind), `${id} ${kind}`).toBe(move(sampleTree(), id, kind));
+            }
+        }
+    });
+});
+
+// root
+// ├── p (panel)
+// │   ├── c1 (cell) ── x
+// │   └── c2 (cell)
+// └── after (text)
+function panelTree(): TreeNode {
+    return node('root', 'section', [
+        node('p', 'panel', [node('c1', 'cell', [node('x')]), node('c2', 'cell', [])]),
+        node('after'),
+    ]);
+}
+
+// Like findNode, but fails the test if the node is missing.
+function at(root: TreeNode, id: string): TreeNode {
+    const found = findNode(root, id);
+    if (!found) throw new Error(`missing node ${id}`);
+    return found;
+}
+
+describe('panels and cells', () => {
+    it('only lets panels hold cells, and cells hold anything but cells', () => {
+        expect(acceptsChild('panel', 'cell')).toBe(true);
+        expect(acceptsChild('panel', 'text')).toBe(false);
+        expect(acceptsChild('cell', 'panel')).toBe(true);
+        expect(acceptsChild('cell', 'cell')).toBe(false);
+        expect(acceptsChild('section', 'cell')).toBe(false);
+        expect(acceptsChild('text', 'text')).toBe(false);
+    });
+
+    it('treats the root and cells as fixed', () => {
+        const root = panelTree();
+        expect(isFixed(root, root)).toBe(true);
+        expect(isFixed(root, at(root, 'c1'))).toBe(true);
+        expect(isFixed(root, at(root, 'p'))).toBe(false);
+        expect(isFixed(root, at(root, 'x'))).toBe(false);
+    });
+
+    it('refuses to remove or move cells', () => {
+        const root = panelTree();
+        expect(removeNode(root, 'c1')).toBe(false);
+        expect(move(root, 'c2', 'up')).toBe(false);
+        expect(idsOf(findNode(root, 'p'))).toEqual(['c1', 'c2']);
+    });
+
+    it('outdents a node out of a cell and its panel in one step', () => {
+        const root = panelTree();
+        expect(move(root, 'x', 'outdent')).toBe(true);
+        expect(idsOf(root)).toEqual(['p', 'x', 'after']);
+    });
+
+    it('does not indent a node into a panel directly, but into a cell', () => {
+        const root = panelTree();
+        expect(move(root, 'after', 'indent')).toBe(false);
+    });
+
+    it('agrees between canMove and move for all nodes', () => {
+        for (const id of ['root', 'p', 'c1', 'c2', 'x', 'after']) {
+            for (const kind of ['up', 'down', 'indent', 'outdent'] as const) {
+                expect(canMove(panelTree(), id, kind), `${id} ${kind}`).toBe(move(panelTree(), id, kind));
             }
         }
     });

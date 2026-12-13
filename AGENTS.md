@@ -31,7 +31,7 @@ Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) tur
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
         ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, EditorAdapter)
         ├── hooks/         ← shared React hooks (useNodeActions)
-        ├── tree/          ← pure tree logic (treeOperations, createNode) + unit tests
+        ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests
         └── stores/        ← MobX state (RootStore → ContentStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
 ```
 
@@ -64,13 +64,14 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 
 ### Data model
 - Content is a tree of `TreeNode`s (`src/interfaces/TreeNode.ts`): `{ id, type, props?, children? }`.
-- `type` is one of `NODE_TYPES` (`'section' | 'text' | 'list'`); only `text` has a dedicated component. Types without a component (`section`/`list`) render their children directly in `Page.tsx` — replace with real components as they are implemented.
-- The root is a `section` container `TreeNode` (`public/fraenk.json`) whose children are the page body. Only container types (`canHaveChildren` in `tree/treeOperations.ts`) may have children; the root can be neither removed nor moved. Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
+- `type` is one of `NODE_TYPES` (`'section' | 'text' | 'panel' | 'list' | 'cell'`). `list` has no component yet.
+- The root is a `section` container `TreeNode` (`public/fraenk.json`) whose children are the page body. Only container types (`canHaveChildren` in `tree/treeOperations.ts`) may have children; `CHILD_RULES`/`acceptsChild` define which type may go into which (sections, lists and cells accept anything but cells; panels accept only cells). Fixed nodes (`isFixed`: the root and cells) can be neither removed nor moved; outdent climbs to the nearest ancestor that accepts the node, so it skips cells and panels. Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
+- **Panel**: `{ type: 'panel', props: { columns: number[], rows: number } }`. `columns` are relative widths (2–4 integers, each 1–12, e.g. `[1, 4, 1]`); every row repeats them. Children are `cell` nodes in row-major order (`columns.length * rows`), each a container for arbitrary nodes. `tree/panelLayout.ts` validates layouts and `applyPanelLayout` resizes a panel keeping cell positions; cells that no longer fit are merged into the nearest remaining cell, content is never lost.
 - `Header`/`Footer` are hardcoded components: the page frame is code, the page body is JSON.
 
 ### Rendering
 - `components/nodeRegistry.ts` maps node types to components (`componentFor`, `addableTypes`); components are registered in `components/registerNodeTypes.ts` (imported once in `main.tsx`), so containers can render children without circular imports. `NodeRenderer` renders any node through the registry. Adding a node type = implement a component + one `registerNodeType` line (with the label shown in the add picker) + extend `NODE_TYPES`.
-- `Section` is the container component: it renders its children and, in dev mode, an `AddNode` control (type picker; appends to that container; disabled while a node is being edited).
+- `Container` is the component for `section` and `cell`: it renders its children and, in dev mode, an `AddNode` control (type picker limited by `acceptsChild`; appends to that container; disabled while a node is being edited). `Panel` renders a `PanelGrid` of its cells; its lazy-loaded `PanelEditing` offers ratio presets, a custom ratio field with validation and the row count, with a live preview. Layout changes are applied immediately (`ContentStore.updatePanelLayout`) and saved/cancelled with the edit.
 - Node components receive only `{ node }` (`NodeComponentProps`). They render their content inside `NodeFrame`, which handles the mode and the edit controls. Node components **must be wrapped with `observer`**, otherwise they do not re-render when the node's props change (e.g. after save/cancel).
 
 ### State (MobX)
@@ -81,11 +82,12 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - `ModeStore` — the render mode (`production` / `dev`).
 
 ### Editing UI
-- `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for the root; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
+- `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for fixed nodes; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
 ### Styling & assets
 - Global CSS variables in `src/index.css`; per-component SCSS (e.g. `Text.scss`, `Page.scss`) via `sass-embedded`.
+- **Responsive / mobile-first is a hard requirement.** Write CSS for narrow screens first and add `min-width` media queries for larger ones. Panels stack their cells in one column below 640px (`$panel-breakpoint` in `Panel.scss`) and use the ratios above that. Every new component must be usable on a phone (no fixed widths, touch-sized controls).
 - Icons: import from `src/components/icons.ts` only — that single re-export point keeps the icon library swappable.
 
 ## server.js (content-editing server)
@@ -122,7 +124,7 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 ## Known gaps & planned work
 
-- **Panel**: a `panel` node (column-ratio array + rows) is planned. Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
+- **Panels**: no moving of nodes between cells other than indent/outdent, no per-row ratios, no content types besides text/section/panel yet (images, video planned). Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
 - **Node type** `list` has no component yet (not offered in the add picker). A newly added text node does not enter edit mode automatically.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.

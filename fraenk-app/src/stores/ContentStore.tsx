@@ -3,7 +3,8 @@ import type { MoveKind, NodeType, TreeNode } from "../interfaces/TreeNode.ts";
 import type { ContentPersistence } from "../interfaces/ContentPersistence.ts";
 import { HttpContentPersistence } from "../adapters/HttpContentPersistence.ts";
 import { createNode } from "../tree/createNode.ts";
-import { canMove, findNode, insertChild, move, removeNode } from "../tree/treeOperations.ts";
+import { applyPanelLayout } from "../tree/panelLayout.ts";
+import { canMove, findNode, insertChild, isFixed, move, removeNode } from "../tree/treeOperations.ts";
 
 export class ContentStore {
   root: TreeNode | null = null;
@@ -48,8 +49,10 @@ export class ContentStore {
     }
   }
 
-  isRoot(id: string): boolean {
-    return this.root?.id === id;
+  // The root and panel cells can neither be removed nor moved.
+  isFixed(id: string): boolean {
+    const node = this.root && findNode(this.root, id);
+    return !this.root || !node || isFixed(this.root, node);
   }
 
   // Structural changes are persisted immediately; if saving fails they are rolled back.
@@ -117,6 +120,12 @@ export class ContentStore {
     const node = this.root && findNode(this.root, id);
     if (!node) return;
     node.props = { ...node.props, ...patch };
+  }
+
+  // Not saved by itself; like updateNodeProps it is part of an edit that is saved or cancelled as a whole.
+  updatePanelLayout(id: string, columns: number[], rows: number) {
+    const node = this.root && findNode(this.root, id);
+    if (node) applyPanelLayout(node, columns, rows);
   }
 
   toPlainJson() {

@@ -6,7 +6,72 @@
             "id": "fdd1dab5-12ff-4fcd-bb03-0217075daa75",
             "type": "text",
             "props": {
-                "value": "<p style=\"text-align: left;\">Hallo Fraenk!</p><p style=\"text-align: left;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquid ex ea commodi consequat. Quis aute iure reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint obcaecat cupiditat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
+                "value": "<h1 style=\"text-align: left;\">Hallo Fraenk!</h1><p style=\"text-align: left;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquid ex ea commodi consequat. Quis aute iure reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint obcaecat cupiditat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
+            }
+        },
+        {
+            "id": "f68d56e2-1f1d-49cf-af04-a112902f00ef",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "b2603e59-0b71-4752-a2b1-a5bd95e7e912",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "57a6de00-bf56-445a-9d52-a80b126cb9a8",
+                            "type": "text",
+                            "props": {
+                                "value": "<p></p><p style=\"text-align: center;\"><strong>TOP LEFT PANEL</strong></p><p></p>"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "641affdb-5230-4036-93e1-41c567193912",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "b6ca90c7-71c2-42b9-8295-2c2e4393cd6a",
+                            "type": "text",
+                            "props": {
+                                "value": "<p style=\"text-align: center;\"><strong>TOP RIGHT PANEL</strong></p>"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "82d9951f-fb06-4525-afd0-cf0e2db281a8",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "acd8f519-6852-40b2-879f-bc25ed599f4c",
+                            "type": "text",
+                            "props": {
+                                "value": "<p>left cell, second row</p>"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "717f88b3-47d7-459a-bb22-729ad67f8721",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "7a13fba3-3e85-4cde-9608-238303be5ede",
+                            "type": "text",
+                            "props": {
+                                "value": "<p style=\"text-align: left;\">This is the right cell of the second panel row. We may choose the number of rows and the column width ratio.</p>"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    1,
+                    2
+                ],
+                "rows": 2
             }
         }
     ]

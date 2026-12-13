@@ -3,14 +3,15 @@ import './controls.scss';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
-import type { NodeType } from '../interfaces/TreeNode.ts';
+import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
+import { acceptsChild } from '../tree/treeOperations.ts';
 import ControlButton from './ControlButton.tsx';
 import { CONTROL_ICON_SIZE, Plus, X } from './icons';
 import { addableTypes } from './nodeRegistry.ts';
 
-// Appends a new node of a user-chosen type to the container `parentId`.
+// Appends a new node of a user-chosen type to the container `parent`.
 // Disabled while a node is being edited, because saving would also persist its pending edits.
-const AddNode = observer(({ parentId }: { parentId: string }) => {
+const AddNode = observer(({ parent }: { parent: TreeNode }) => {
     const { contentStore, editorStore } = useStores();
     const [picking, setPicking] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -20,7 +21,7 @@ const AddNode = observer(({ parentId }: { parentId: string }) => {
     const add = (type: NodeType) => {
         setPicking(false);
         setError(null);
-        void contentStore.addNodeAndSave(parentId, type).then((id) => {
+        void contentStore.addNodeAndSave(parent.id, type).then((id) => {
             if (id === null) setError(contentStore.saveError ?? 'The component could not be added');
         });
     };
@@ -30,7 +31,7 @@ const AddNode = observer(({ parentId }: { parentId: string }) => {
             {error && <span className="saveError" role="alert">Adding failed: {error}</span>}
             {picking && !disabled ? (
                 <>
-                    {addableTypes().map(({ type, label }) => (
+                    {addableTypes().filter(({ type }) => acceptsChild(parent.type, type)).map(({ type, label }) => (
                         <button key={type} type="button" className="addNodeChoice" onClick={() => { add(type); }}>
                             {label}
                         </button>

@@ -1,6 +1,7 @@
 
 // All node types the content model knows, in the order they are offered to the user.
-export const NODE_TYPES = ['section', 'text', 'list'] as const;
+// `cell` only exists inside a `panel` and is created by it, never by the user.
+export const NODE_TYPES = ['section', 'text', 'panel', 'list', 'cell'] as const;
 
 export type NodeType = (typeof NODE_TYPES)[number];
 

@@ -1,8 +1,11 @@
 import { registerNodeType } from './nodeRegistry.ts';
-import Section from './Section.tsx';
+import Container from './Container.tsx';
+import Panel from './Panel.tsx';
 import Text from './Text.tsx';
 
 // The single place where node types are connected to their components.
 // Adding a node type = implement the component + one line here + extend NODE_TYPES.
 registerNodeType('text', { component: Text, label: 'Text' });
-registerNodeType('section', { component: Section, label: 'Section' });
+registerNodeType('section', { component: Container, label: 'Section' });
+registerNodeType('panel', { component: Panel, label: 'Panel' });
+registerNodeType('cell', { component: Container, label: 'Cell' });

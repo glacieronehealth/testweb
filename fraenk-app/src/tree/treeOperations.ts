@@ -2,12 +2,29 @@ import type { MoveKind, NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 
 // Pure operations on a content tree. They mutate the given tree in place (it is a MobX
 // observable in the app) and return whether they changed anything; an invalid request
-// leaves the tree untouched. The root node can be neither removed nor moved.
+// leaves the tree untouched.
 
-const CONTAINER_TYPES: readonly NodeType[] = ['section', 'list'];
+// Which child types each container type accepts. Types not listed cannot have children.
+// Panel cells exist only inside panels and a panel contains nothing but cells.
+const CHILD_RULES: Partial<Record<NodeType, (child: NodeType) => boolean>> = {
+    section: (child) => child !== 'cell',
+    list: (child) => child !== 'cell',
+    cell: (child) => child !== 'cell',
+    panel: (child) => child === 'cell',
+};
 
 export function canHaveChildren(node: TreeNode): boolean {
-    return CONTAINER_TYPES.includes(node.type);
+    return node.type in CHILD_RULES;
+}
+
+export function acceptsChild(parentType: NodeType, childType: NodeType): boolean {
+    return CHILD_RULES[parentType]?.(childType) ?? false;
+}
+
+// Fixed nodes are part of the structure: the root and the cells of a panel
+// can neither be removed nor moved.
+export function isFixed(root: TreeNode, node: TreeNode): boolean {
+    return node === root || node.type === 'cell';
 }
 
 export function findNode(root: TreeNode, id: string): TreeNode | null {
@@ -28,9 +45,10 @@ export function findParent(root: TreeNode, id: string): TreeNode | null {
     return null;
 }
 
-// A node may be adopted by a container that is neither the node itself nor inside its subtree.
+// A node may be adopted by a parent that accepts its type and is neither the node itself
+// nor inside its subtree.
 function canAdopt(parent: TreeNode, node: TreeNode): boolean {
-    return canHaveChildren(parent) && findNode(node, parent.id) === null;
+    return acceptsChild(parent.type, node.type) && findNode(node, parent.id) === null;
 }
 
 function clampIndex(index: number, length: number): number {
@@ -49,8 +67,9 @@ export function insertChild(root: TreeNode, parentId: string, node: TreeNode, in
 }
 
 export function removeNode(root: TreeNode, id: string): boolean {
-    const parent = findParent(root, id);
-    const siblings = parent?.children;
+    const node = findNode(root, id);
+    if (!node || isFixed(root, node)) return false;
+    const siblings = findParent(root, id)?.children;
     const position = siblings?.findIndex((child) => child.id === id) ?? -1;
     if (!siblings || position < 0) return false;
     siblings.splice(position, 1);
@@ -61,15 +80,8 @@ export function removeNode(root: TreeNode, id: string): boolean {
 export function moveNode(root: TreeNode, id: string, newParentId: string, index: number): boolean {
     const node = findNode(root, id);
     const newParent = findNode(root, newParentId);
-    if (!node || !newParent || node === root || !canAdopt(newParent, node)) return false;
+    if (!node || !newParent || isFixed(root, node) || !canAdopt(newParent, node)) return false;
     return removeNode(root, id) && insertChild(root, newParentId, node, index);
-}
-
-function siblingsOf(root: TreeNode, id: string): { parent: TreeNode; siblings: TreeNode[]; position: number } | null {
-    const parent = findParent(root, id);
-    const siblings = parent?.children;
-    if (!parent || !siblings) return null;
-    return { parent, siblings, position: siblings.findIndex((child) => child.id === id) };
 }
 
 interface MoveTarget {
@@ -79,9 +91,11 @@ interface MoveTarget {
 
 // Where the node would end up for the given kind of move; null if that move is not possible.
 function moveTarget(root: TreeNode, id: string, kind: MoveKind): MoveTarget | null {
-    const found = siblingsOf(root, id);
-    if (!found) return null;
-    const { parent, siblings, position } = found;
+    const node = findNode(root, id);
+    const parent = findParent(root, id);
+    const siblings = parent?.children;
+    if (!node || !parent || !siblings || isFixed(root, node)) return null;
+    const position = siblings.findIndex((child) => child.id === id);
 
     switch (kind) {
         case 'up':
@@ -89,18 +103,24 @@ function moveTarget(root: TreeNode, id: string, kind: MoveKind): MoveTarget | nu
         case 'down':
             return position < siblings.length - 1 ? { parentId: parent.id, index: position + 1 } : null;
         case 'indent': {
-            // Last child of the previous sibling, which must be a container.
+            // Last child of the previous sibling, which must be able to take the node.
             const previous = position > 0 ? siblings[position - 1] : undefined;
-            return previous && canHaveChildren(previous)
+            return previous && canAdopt(previous, node)
                 ? { parentId: previous.id, index: previous.children?.length ?? 0 }
                 : null;
         }
         case 'outdent': {
-            // Next sibling of the parent.
-            const grandparent = findParent(root, parent.id);
-            if (!grandparent) return null;
-            const parentPosition = (grandparent.children ?? []).findIndex((child) => child.id === parent.id);
-            return { parentId: grandparent.id, index: parentPosition + 1 };
+            // Next sibling of the nearest ancestor whose parent can take the node
+            // (this skips e.g. the cell and the panel around a node inside a panel).
+            let anchor = parent;
+            let target = findParent(root, anchor.id);
+            while (target && !canAdopt(target, node)) {
+                anchor = target;
+                target = findParent(root, anchor.id);
+            }
+            if (!target) return null;
+            const anchorId = anchor.id;
+            return { parentId: target.id, index: (target.children ?? []).findIndex((child) => child.id === anchorId) + 1 };
         }
     }
 }
