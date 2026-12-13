@@ -12,36 +12,11 @@
   position: relative;
 }
 
-.nodeControls {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  display: flex;
-  gap: 4px;
-}
+// Containers only group other nodes; they must stay distinguishable from their children.
+.node--container {
+  background-color: transparent;
 
-.control {
-  padding: 2px;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
-  color: #444;
-  cursor: pointer;
-  line-height: 0;
-
-  &:hover {
-    color: #000;
-    background-color: #eee;
+  &.node--dev {
+    outline: 1px dashed #7aa;
   }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-}
-
-.saveError {
-  color: #b00;
-  font-size: 0.8em;
-  align-self: center;
 }

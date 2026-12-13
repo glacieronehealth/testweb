@@ -12,33 +12,38 @@ interface NodeFrameProps extends NodeComponentProps {
     children: ReactNode;
     // Optional editor, shown instead of `children` while the node is being edited (dev mode only).
     editor?: ReactNode;
+    // Marks nodes that only group other nodes (e.g. sections).
+    container?: boolean;
 }
 
 // Generic frame around every node component: owns the mode check and the edit controls,
 // so node components only describe how their content looks and how it is edited.
-const NodeFrame = observer(({ node, children, editor }: NodeFrameProps) => {
+const NodeFrame = observer(({ node, children, editor, container = false }: NodeFrameProps) => {
     const { modeStore } = useStores();
     const actions = useNodeActions(node);
 
+    const frameClass = (modifier?: string) =>
+        ['node', container && 'node--container', modifier].filter(Boolean).join(' ');
+
     if (modeStore.isProduction()) {
-        return <div className="node">{children}</div>;
+        return <div className={frameClass()}>{children}</div>;
     }
 
     if (actions.isEditing && editor) {
         return (
-            <div className="node node--editing">
+            <div className={frameClass('node--editing')}>
                 <Suspense fallback={children}>
                     <Fragment key={`${node.id}-${String(actions.revision)}`}>{editor}</Fragment>
                 </Suspense>
-                <NodeControls actions={actions} />
+                <NodeControls actions={actions} canEdit />
             </div>
         );
     }
 
     return (
-        <div className="node node--dev">
+        <div className={frameClass('node--dev')}>
             {children}
-            <NodeControls actions={actions} />
+            <NodeControls actions={actions} canEdit={editor !== undefined} />
         </div>
     );
 });

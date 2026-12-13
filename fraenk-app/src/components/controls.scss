@@ -1,0 +1,33 @@
+.nodeControls {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  display: flex;
+  gap: 4px;
+}
+
+.control {
+  padding: 2px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #444;
+  cursor: pointer;
+  line-height: 0;
+
+  &:hover {
+    color: #000;
+    background-color: #eee;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.saveError {
+  color: #b00;
+  font-size: 0.8em;
+  align-self: center;
+}

@@ -69,7 +69,8 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - `Header`/`Footer` are hardcoded components: the page frame is code, the page body is JSON.
 
 ### Rendering
-- `components/nodeRegistry.ts` is the single dispatch point (`componentFor(type)`), used by `Page.tsx`. Adding a node type = implement a component + one entry in `NODE_COMPONENTS` + extend the `type` union.
+- `components/nodeRegistry.ts` maps node types to components (`componentFor`, `addableTypes`); components are registered in `components/registerNodeTypes.ts` (imported once in `main.tsx`), so containers can render children without circular imports. `NodeRenderer` renders any node through the registry. Adding a node type = implement a component + one `registerNodeType` line (with the label shown in the add picker) + extend `NODE_TYPES`.
+- `Section` is the container component: it renders its children and, in dev mode, an `AddNode` control (type picker; appends to that container; disabled while a node is being edited).
 - Node components receive only `{ node }` (`NodeComponentProps`). They render their content inside `NodeFrame`, which handles the mode and the edit controls. Node components **must be wrapped with `observer`**, otherwise they do not re-render when the node's props change (e.g. after save/cancel).
 
 ### State (MobX)
@@ -80,7 +81,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - `ModeStore` — the render mode (`production` / `dev`).
 
 ### Editing UI
-- `NodeFrame` (generic wrapper) + `NodeControls` (edit/save/cancel/delete buttons) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
+- `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (edit/save/cancel/delete buttons; edit only if the node has an editor, delete not for the root) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
 ### Styling & assets
@@ -120,9 +121,9 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 ## Known gaps & planned work
 
-- **Adding/moving nodes**: the tree operations and store methods exist and are tested, but the UI is missing: add-node picker (also needed for an empty root), up/down and indent/outdent controls (to be disabled while a node is being edited, since saving persists pending edits), and a `panel` node (column-ratio array + rows).
+- **Adding/moving nodes**: the tree operations and store methods exist and are tested, but the UI for moving is missing: up/down and indent/outdent controls (to be disabled while a node is being edited, since saving persists pending edits), and a `panel` node (column-ratio array + rows).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
-- **Node types** `section` and `list` have no dedicated components yet.
+- **Node type** `list` has no component yet (not offered in the add picker). A newly added text node does not enter edit mode automatically.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
 
 ## Pointers

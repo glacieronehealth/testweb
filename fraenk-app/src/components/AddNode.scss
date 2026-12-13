@@ -1,0 +1,19 @@
+.addNode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.addNodeChoice {
+  padding: 2px 8px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: #fff;
+  color: #444;
+  cursor: pointer;
+
+  &:hover {
+    color: #000;
+    background-color: #eee;
+  }
+}

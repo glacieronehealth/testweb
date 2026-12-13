@@ -8,6 +8,7 @@ export function useNodeActions(node: TreeNode): NodeActions {
 
     return {
         isEditing: editorStore.isEditing(node.id),
+        canRemove: !contentStore.isRoot(node.id),
         saving: contentStore.saving,
         saveError: contentStore.saveError,
         revision: contentStore.revision,

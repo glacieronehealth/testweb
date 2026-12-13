@@ -1,0 +1,47 @@
+import './AddNode.scss';
+import './controls.scss';
+import { useState } from 'react';
+import { observer } from 'mobx-react-lite';
+import { useStores } from '../stores/StoreContext.ts';
+import type { NodeType } from '../interfaces/TreeNode.ts';
+import ControlButton from './ControlButton.tsx';
+import { CONTROL_ICON_SIZE, Plus, X } from './icons';
+import { addableTypes } from './nodeRegistry.ts';
+
+// Appends a new node of a user-chosen type to the container `parentId`.
+// Disabled while a node is being edited, because saving would also persist its pending edits.
+const AddNode = observer(({ parentId }: { parentId: string }) => {
+    const { contentStore, editorStore } = useStores();
+    const [picking, setPicking] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const disabled = editorStore.isEditingAny || contentStore.saving;
+
+    const add = (type: NodeType) => {
+        setPicking(false);
+        setError(null);
+        void contentStore.addNodeAndSave(parentId, type).then((id) => {
+            if (id === null) setError(contentStore.saveError ?? 'The component could not be added');
+        });
+    };
+
+    return (
+        <div className="addNode">
+            {error && <span className="saveError" role="alert">Adding failed: {error}</span>}
+            {picking && !disabled ? (
+                <>
+                    {addableTypes().map(({ type, label }) => (
+                        <button key={type} type="button" className="addNodeChoice" onClick={() => { add(type); }}>
+                            {label}
+                        </button>
+                    ))}
+                    <ControlButton title="Cancel" icon={<X size={CONTROL_ICON_SIZE} />} onClick={() => { setPicking(false); }} />
+                </>
+            ) : (
+                <ControlButton title="Add component" icon={<Plus size={CONTROL_ICON_SIZE} />} disabled={disabled} onClick={() => { setPicking(true); }} />
+            )}
+        </div>
+    );
+});
+
+export default AddNode;

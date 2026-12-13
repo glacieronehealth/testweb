@@ -12,6 +12,7 @@ export {
     List,
     ListOrdered,
     Pencil,
+    Plus,
     Quote,
     Redo2,
     Save,
@@ -24,3 +25,6 @@ export {
     Undo2,
     Underline,
 } from 'lucide-react';
+
+// Size of the small icons on the node controls.
+export const CONTROL_ICON_SIZE = 14;

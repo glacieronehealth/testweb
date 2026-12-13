@@ -15,6 +15,10 @@ export class EditorStore {
     this.selectedId = null;
   }
 
+  get isEditingAny(): boolean {
+    return this.selectedId !== null;
+  }
+
   isEditing(id: string): boolean {
     return this.selectedId === id;
   }

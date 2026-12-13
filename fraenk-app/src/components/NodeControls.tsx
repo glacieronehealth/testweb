@@ -1,38 +1,33 @@
-import './NodeFrame.scss';
-import type { ReactNode } from 'react';
+import './controls.scss';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
-import { Pencil, Save, Trash2, X } from './icons';
+import ControlButton from './ControlButton.tsx';
+import { CONTROL_ICON_SIZE, Pencil, Save, Trash2, X } from './icons';
 
-const ICON_SIZE = 14;
-
-interface ControlButtonProps {
-    title: string;
-    icon: ReactNode;
-    disabled?: boolean;
-    onClick: () => void;
+interface NodeControlsProps {
+    actions: NodeActions;
+    // Whether the node has an editor (otherwise there is nothing to edit).
+    canEdit: boolean;
 }
 
-const ControlButton = ({ title, icon, disabled, onClick }: ControlButtonProps) => (
-    <button type="button" className="control" title={title} disabled={disabled} onClick={onClick}>
-        {icon}
-    </button>
-);
-
-const NodeControls = ({ actions }: { actions: NodeActions }) => {
+const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
     const { isEditing, saving, saveError } = actions;
+
+    if (!canEdit && !actions.canRemove) return null;
 
     return (
         <div className="nodeControls">
             {isEditing && saveError && <span className="saveError" role="alert">Save failed: {saveError}</span>}
-            {isEditing ? (
+            {canEdit && (isEditing ? (
                 <>
-                    <ControlButton title="Save" icon={<Save size={ICON_SIZE} />} disabled={saving} onClick={actions.save} />
-                    <ControlButton title="Cancel" icon={<X size={ICON_SIZE} />} disabled={saving} onClick={actions.cancel} />
+                    <ControlButton title="Save" icon={<Save size={CONTROL_ICON_SIZE} />} disabled={saving} onClick={actions.save} />
+                    <ControlButton title="Cancel" icon={<X size={CONTROL_ICON_SIZE} />} disabled={saving} onClick={actions.cancel} />
                 </>
             ) : (
-                <ControlButton title="Edit" icon={<Pencil size={ICON_SIZE} />} onClick={actions.edit} />
+                <ControlButton title="Edit" icon={<Pencil size={CONTROL_ICON_SIZE} />} onClick={actions.edit} />
+            ))}
+            {actions.canRemove && (
+                <ControlButton title="Delete" icon={<Trash2 size={CONTROL_ICON_SIZE} />} disabled={isEditing && saving} onClick={actions.remove} />
             )}
-            <ControlButton title="Delete" icon={<Trash2 size={ICON_SIZE} />} disabled={isEditing && saving} onClick={actions.remove} />
         </div>
     );
 };

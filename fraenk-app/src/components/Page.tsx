@@ -1,18 +1,7 @@
 import "./Page.scss"
 import { useStores } from '../stores/StoreContext.ts';
 import { observer } from 'mobx-react-lite';
-import { Fragment } from 'react';
-import type { TreeNode } from '../interfaces/TreeNode.ts';
-import { componentFor } from './nodeRegistry.ts';
-
-function renderNode(node: TreeNode) {
-    const Component = componentFor(node.type);
-    if (Component) {
-        return <Component key={node.id} node={node} />;
-    }
-    // No dedicated component yet (section, list) — render the children directly.
-    return <Fragment key={node.id}>{node.children?.map(renderNode)}</Fragment>;
-}
+import NodeRenderer from './NodeRenderer.tsx';
 
 const Page = observer(() => {
 
@@ -30,7 +19,7 @@ const Page = observer(() => {
         return null;
     }
 
-    return renderNode(contentStore.root);
+    return <NodeRenderer node={contentStore.root} />;
 
 });
 

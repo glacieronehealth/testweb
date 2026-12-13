@@ -48,6 +48,10 @@ export class ContentStore {
     }
   }
 
+  isRoot(id: string): boolean {
+    return this.root?.id === id;
+  }
+
   // Structural changes are persisted immediately; if saving fails they are rolled back.
   private async mutateAndSave(mutation: (root: TreeNode) => boolean): Promise<boolean> {
     const before = this.toPlainJson();
