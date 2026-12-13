@@ -10,7 +10,7 @@ The app's render mode is controlled by the value in `public/app-mode.json`:
 * `"production"` (default) — All controls for modifying page content are disabled. The app renders as a purely static site.
 * `"dev"` — Editing controls are visible and interactive, allowing content to be changed directly in the browser.
 
-Note: End users never need to edit this file manually. The `../server.js` script automatically switches the mode to "dev" for the editing session. `yarn build` will always set the `"production"` default. During component development, it can be set to `"dev"` via the `APP_MODE` environment variable.
+Note: End users never need to edit this file manually. The `server.js` script (repository root) automatically switches the mode to "dev" for the editing session. `yarn build` will always set the `"production"` default. During component development, it can be set to `"dev"` via the `APP_MODE` environment variable.
 
 # Workflow
 ## 1. Component development
@@ -26,11 +26,12 @@ You may want to set the `APP_MODE` environment variable to `dev` to see the comp
     yarn build           # output → `dist/`
 
 ## 3. Content editing
-After building, start the content-editing server (located in the parent directory):
+After building, start the content-editing server. It lives in the repository root (one level above `fraenk-app/`) and **must be started from there**, because it resolves `./fraenk-app/dist` and `./uploads` relative to the current directory:
 
-    node ./server.js    # listens on port 8080
+    cd ..               # repository root
+    node server.js      # listens on port 8080
 
-The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files. The script must be run from the directory where it resides (it resolves `./fraenk-app/dist` relative to the current directory).
+The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files.
 
 ## 4. Deploy
 When the content is final, rebuild (see 2) and serve the `dist/` directory from any standard web server. The result is a fully static site with no server-side runtime, which drastically reduces the attack surface and the risk of security vulnerabilities.

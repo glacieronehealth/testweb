@@ -121,7 +121,6 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 - **Adding/moving nodes**: add-node picker, up/down and indent/outdent moves, a container root (`section`) and a `panel` node (column-ratio array + rows) are planned, together with tree operations in the store and a Vitest suite.
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
 - **Node types** `section` and `list` have no dedicated components yet.
-- **README inconsistency**: `fraenk-app/README.md` says to start the server with `node ../server.js`, but `server.js` resolves paths relative to the CWD and must be run from the repo root (`node server.js`) — the README should be corrected.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
 
 ## Pointers
