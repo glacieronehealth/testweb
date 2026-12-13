@@ -116,6 +116,7 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
   - **O/C**: new node types are added without modifying existing components (the registry in `nodeRegistry.ts` is the single controlled extension point).
   - **I**: `NodeComponentProps` / `NodeActions` are the contracts between components and the store world.
 - Keep the structure clear: components in `components/`, contracts in `interfaces/`, state in `stores/`.
+- Interfaces/types used by a single module (e.g. a component's props) stay in that file and are not exported. Move one to `interfaces/` only when several modules need it or when it is a contract between layers.
 - `yarn lint`, `yarn build` and `yarn test` must pass without errors or warnings.
 - Logic without UI (tree operations, stores) gets unit tests next to the source (`*.test.ts`).
 

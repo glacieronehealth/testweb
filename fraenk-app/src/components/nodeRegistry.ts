@@ -7,7 +7,7 @@ import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 // registerNodeTypes.ts, so this module does not depend on any concrete component
 // (which lets containers render their children without a circular import).
 
-export interface NodeTypeInfo {
+interface NodeTypeInfo {
     component: ComponentType<NodeComponentProps>;
     // Shown to the user when choosing which component to add.
     label: string;

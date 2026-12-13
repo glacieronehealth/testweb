@@ -3,7 +3,7 @@ import { canHaveChildren } from './treeOperations.ts';
 
 // Props a freshly created node starts with; types not listed start without props.
 const DEFAULT_PROPS: Partial<Record<NodeType, () => Record<string, unknown>>> = {
-    text: () => ({ value: '<p></p>' }),
+    text: () => ({ value: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>' }),
 };
 
 // Not crypto.randomUUID(): that is unavailable in insecure contexts (e.g. plain http on a LAN address).

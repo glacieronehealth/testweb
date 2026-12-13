@@ -14,8 +14,8 @@ describe('createNode', () => {
         expect(createNode('text').children).toBeUndefined();
     });
 
-    it('starts text nodes with an empty paragraph', () => {
-        expect(createNode('text').props).toEqual({ value: '<p></p>' });
+    it('starts text nodes with placeholder text', () => {
+        expect(String(createNode('text').props?.value)).toContain('Lorem ipsum');
     });
 
     it('can create every known node type', () => {
