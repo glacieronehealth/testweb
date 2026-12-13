@@ -18,7 +18,7 @@ function resolveContentDir(args) {
   return path.resolve(dir || './fraenk-app/public');
 }
 const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
-const PAGE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const PAGE_ID_REGEX = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -68,7 +68,7 @@ function sendJson(res, status, data) {
 // Overwrites an existing page file; pageId is a logical name, never a path.
 async function savePage(res, payload) {
   const { pageId, content } = payload;
-  if (typeof pageId !== 'string' || !PAGE_ID_RE.test(pageId)) {
+  if (typeof pageId !== 'string' || !PAGE_ID_REGEX.test(pageId)) {
     return sendJson(res, 400, { error: 'Invalid pageId' });
   }
   if (!content || typeof content !== 'object' || typeof content.id !== 'string' || typeof content.type !== 'string') {
@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
 
-    // 1. GET <path> -> statische Datei aus PUBLIC_DIR laden
+    // 1. GET <path> -> load static file from PUBLIC_DIR
     if (req.method === 'GET') {
       if (url.pathname === MODE_FILE) {
         return sendJson(res, 200, "dev");
@@ -114,7 +114,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 2. POST JSON -> lokale Verarbeitung je nach Payload/Aktion
+    // 2. POST JSON -> local processing depending on payload/action
     if (req.method === 'POST' && url.pathname === '/api/action') {
       const raw = await readBody(req, 1024 * 1024); // max. 1 MB
       let payload;
@@ -136,7 +136,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 3. POST File -> Raw-Bytes unter festem Basisverzeichnis speichern
+    // 3. POST File -> store raw bytes at predefined base directory
     if (req.method === 'POST' && url.pathname === '/api/upload') {
       const rawName = path.basename(url.searchParams.get('name') ?? '');
       if (!rawName || rawName === '.' || rawName === '..') {
@@ -150,7 +150,7 @@ const server = http.createServer(async (req, res) => {
 
       const data = await readBody(req, 10 * 1024 * 1024); // max. 10 MB
       await fs.mkdir(UPLOAD_DIR, { recursive: true });
-      await fs.writeFile(target, data, { flag: 'wx' }); // 'wx' verhindert stilles Überschreiben
+      await fs.writeFile(target, data, { flag: 'wx' }); // 'wx' prevents silent overwriting
       return sendJson(res, 201, { ok: true, file: rawName, size: data.length });
     }
 
