@@ -75,13 +75,13 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 
 ### State (MobX)
 - `RootStore` composes single-responsibility stores; components access them through `useStores()` (`stores/StoreContext.ts`) and are wrapped with `observer`.
-- `ContentStore` — owns the content tree and **all** mutations (`updateNodeProps`, `addNodeAndSave`, `removeNodeAndSave`, `moveUp/Down/indent/outdentAndSave`). Structural changes run through `mutateAndSave`: persisted immediately, rolled back on failure. The tree algorithms themselves are pure functions in `tree/treeOperations.ts`; new nodes come from `tree/createNode.ts`.
+- `ContentStore` — owns the content tree and **all** mutations (`updateNodeProps`, `addNodeAndSave`, `removeNodeAndSave`, `moveAndSave(id, 'up' | 'down' | 'indent' | 'outdent')`, plus `canMove`). Structural changes run through `mutateAndSave`: persisted immediately, rolled back on failure. The tree algorithms themselves are pure functions in `tree/treeOperations.ts`; new nodes come from `tree/createNode.ts`.
 - MobX pitfall: with observable trees, never use the value of `x ??= {}` — re-read `x` after assigning (the expression yields the raw object, not the observable).
 - `EditorStore` — UI state: which node is selected / in edit mode (exactly one at a time).
 - `ModeStore` — the render mode (`production` / `dev`).
 
 ### Editing UI
-- `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (edit/save/cancel/delete buttons; edit only if the node has an editor, delete not for the root) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
+- `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for the root; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
 ### Styling & assets
@@ -122,7 +122,7 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 ## Known gaps & planned work
 
-- **Adding/moving nodes**: the tree operations and store methods exist and are tested, but the UI for moving is missing: up/down and indent/outdent controls (to be disabled while a node is being edited, since saving persists pending edits), and a `panel` node (column-ratio array + rows).
+- **Panel**: a `panel` node (column-ratio array + rows) is planned. Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
 - **Node type** `list` has no component yet (not offered in the add picker). A newly added text node does not enter edit mode automatically.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.

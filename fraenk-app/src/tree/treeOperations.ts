@@ -1,4 +1,4 @@
-import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
+import type { MoveKind, NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 
 // Pure operations on a content tree. They mutate the given tree in place (it is a MobX
 // observable in the app) and return whether they changed anything; an invalid request
@@ -72,31 +72,44 @@ function siblingsOf(root: TreeNode, id: string): { parent: TreeNode; siblings: T
     return { parent, siblings, position: siblings.findIndex((child) => child.id === id) };
 }
 
-export function moveUp(root: TreeNode, id: string): boolean {
-    const found = siblingsOf(root, id);
-    if (!found || found.position <= 0) return false;
-    return moveNode(root, id, found.parent.id, found.position - 1);
+interface MoveTarget {
+    parentId: string;
+    index: number;
 }
 
-export function moveDown(root: TreeNode, id: string): boolean {
+// Where the node would end up for the given kind of move; null if that move is not possible.
+function moveTarget(root: TreeNode, id: string, kind: MoveKind): MoveTarget | null {
     const found = siblingsOf(root, id);
-    if (!found || found.position >= found.siblings.length - 1) return false;
-    return moveNode(root, id, found.parent.id, found.position + 1);
+    if (!found) return null;
+    const { parent, siblings, position } = found;
+
+    switch (kind) {
+        case 'up':
+            return position > 0 ? { parentId: parent.id, index: position - 1 } : null;
+        case 'down':
+            return position < siblings.length - 1 ? { parentId: parent.id, index: position + 1 } : null;
+        case 'indent': {
+            // Last child of the previous sibling, which must be a container.
+            const previous = position > 0 ? siblings[position - 1] : undefined;
+            return previous && canHaveChildren(previous)
+                ? { parentId: previous.id, index: previous.children?.length ?? 0 }
+                : null;
+        }
+        case 'outdent': {
+            // Next sibling of the parent.
+            const grandparent = findParent(root, parent.id);
+            if (!grandparent) return null;
+            const parentPosition = (grandparent.children ?? []).findIndex((child) => child.id === parent.id);
+            return { parentId: grandparent.id, index: parentPosition + 1 };
+        }
+    }
 }
 
-// Makes the node the last child of its previous sibling.
-export function indent(root: TreeNode, id: string): boolean {
-    const found = siblingsOf(root, id);
-    if (!found || found.position <= 0) return false;
-    const previous = found.siblings[found.position - 1];
-    return moveNode(root, id, previous.id, previous.children?.length ?? 0);
+export function canMove(root: TreeNode, id: string, kind: MoveKind): boolean {
+    return moveTarget(root, id, kind) !== null;
 }
 
-// Makes the node the next sibling of its parent.
-export function outdent(root: TreeNode, id: string): boolean {
-    const found = siblingsOf(root, id);
-    const grandparent = found && findParent(root, found.parent.id);
-    if (!found || !grandparent) return false;
-    const parentPosition = (grandparent.children ?? []).findIndex((child) => child.id === found.parent.id);
-    return moveNode(root, id, grandparent.id, parentPosition + 1);
+export function move(root: TreeNode, id: string, kind: MoveKind): boolean {
+    const target = moveTarget(root, id, kind);
+    return target !== null && moveNode(root, id, target.parentId, target.index);
 }

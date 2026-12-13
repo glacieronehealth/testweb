@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 import {
-    canHaveChildren, findNode, findParent, indent, insertChild, moveDown, moveNode, moveUp, outdent, removeNode,
+    canHaveChildren, canMove, findNode, findParent, insertChild, move, moveNode, removeNode,
 } from './treeOperations.ts';
 
 function node(id: string, type: NodeType = 'text', children?: TreeNode[]): TreeNode {
@@ -110,17 +110,17 @@ describe('moveNode', () => {
 describe('moveUp / moveDown', () => {
     it('swaps with the neighbouring sibling', () => {
         const root = sampleTree();
-        expect(moveDown(root, 'b')).toBe(true);
+        expect(move(root, 'b', 'down')).toBe(true);
         expect(idsOf(findNode(root, 's1'))).toEqual(['c', 'b']);
-        expect(moveUp(root, 'b')).toBe(true);
+        expect(move(root, 'b', 'up')).toBe(true);
         expect(idsOf(findNode(root, 's1'))).toEqual(['b', 'c']);
     });
 
     it('does nothing at the ends of the list', () => {
         const root = sampleTree();
-        expect(moveUp(root, 'a')).toBe(false);
-        expect(moveDown(root, 's2')).toBe(false);
-        expect(moveUp(root, 'root')).toBe(false);
+        expect(move(root, 'a', 'up')).toBe(false);
+        expect(move(root, 's2', 'down')).toBe(false);
+        expect(move(root, 'root', 'up')).toBe(false);
         expect(idsOf(root)).toEqual(['a', 's1', 's2']);
     });
 });
@@ -128,26 +128,37 @@ describe('moveUp / moveDown', () => {
 describe('indent / outdent', () => {
     it('indent makes the node the last child of its previous sibling', () => {
         const root = sampleTree();
-        expect(indent(root, 's2')).toBe(true);
+        expect(move(root, 's2', 'indent')).toBe(true);
         expect(idsOf(root)).toEqual(['a', 's1']);
         expect(idsOf(findNode(root, 's1'))).toEqual(['b', 'c', 's2']);
     });
 
     it('indent is refused for the first child and for non-container siblings', () => {
         const root = sampleTree();
-        expect(indent(root, 'a')).toBe(false);
-        expect(indent(root, 's1')).toBe(false);
+        expect(move(root, 'a', 'indent')).toBe(false);
+        expect(move(root, 's1', 'indent')).toBe(false);
     });
 
     it('outdent makes the node the next sibling of its parent', () => {
         const root = sampleTree();
-        expect(outdent(root, 'b')).toBe(true);
+        expect(move(root, 'b', 'outdent')).toBe(true);
         expect(idsOf(root)).toEqual(['a', 's1', 'b', 's2']);
         expect(idsOf(findNode(root, 's1'))).toEqual(['c']);
     });
 
     it('outdent is refused for children of the root', () => {
         const root = sampleTree();
-        expect(outdent(root, 'a')).toBe(false);
+        expect(move(root, 'a', 'outdent')).toBe(false);
+    });
+});
+
+describe('canMove', () => {
+    it('reports exactly the moves that move() would perform', () => {
+        const ids = ['root', 'a', 's1', 'b', 'c', 's2'];
+        for (const id of ids) {
+            for (const kind of ['up', 'down', 'indent', 'outdent'] as const) {
+                expect(canMove(sampleTree(), id, kind), `${id} ${kind}`).toBe(move(sampleTree(), id, kind));
+            }
+        }
     });
 });

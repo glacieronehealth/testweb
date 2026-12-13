@@ -1,16 +1,29 @@
+import { useState } from 'react';
 import { useStores } from '../stores/StoreContext.ts';
-import type { TreeNode } from '../interfaces/TreeNode.ts';
+import type { MoveKind, TreeNode } from '../interfaces/TreeNode.ts';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
 
-// Edit-lifecycle actions of one node (edit, save, cancel, delete), shared by all node components.
+// Edit-lifecycle and structural actions of one node, shared by all node components.
+// Structural changes are saved immediately, so they are not allowed while any node is being
+// edited: saving would also persist its pending edits.
 export function useNodeActions(node: TreeNode): NodeActions {
     const { contentStore, editorStore } = useStores();
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const isEditing = editorStore.isEditing(node.id);
+
+    const persist = (change: Promise<boolean>) => {
+        setActionError(null);
+        void change.then((ok) => {
+            if (!ok) setActionError(contentStore.saveError ?? 'The change could not be saved');
+        });
+    };
 
     return {
-        isEditing: editorStore.isEditing(node.id),
-        canRemove: !contentStore.isRoot(node.id),
+        isEditing,
+        isRoot: contentStore.isRoot(node.id),
         saving: contentStore.saving,
-        saveError: contentStore.saveError,
+        error: isEditing ? contentStore.saveError : actionError,
         revision: contentStore.revision,
         edit: () => { editorStore.toggleEditing(node.id); },
         save: () => {
@@ -25,7 +38,10 @@ export function useNodeActions(node: TreeNode): NodeActions {
         remove: () => {
             if (!window.confirm('Delete this component? This is saved immediately.')) return;
             editorStore.deselect();
-            void contentStore.removeNodeAndSave(node.id);
+            persist(contentStore.removeNodeAndSave(node.id));
         },
+        canMove: (kind: MoveKind) =>
+            !editorStore.isEditingAny && !contentStore.saving && contentStore.canMove(node.id, kind),
+        move: (kind: MoveKind) => { persist(contentStore.moveAndSave(node.id, kind)); },
     };
 }

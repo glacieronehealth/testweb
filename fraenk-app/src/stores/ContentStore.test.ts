@@ -42,7 +42,7 @@ describe('ContentStore structural changes', () => {
     it('persists moves and removals', async () => {
         const store = storeWith(workingPersistence([]));
 
-        expect(await store.moveDownAndSave('a')).toBe(true);
+        expect(await store.moveAndSave('a', 'down')).toBe(true);
         expect(childIds(store)).toEqual(['b', 'a']);
         expect(await store.removeNodeAndSave('b')).toBe(true);
         expect(childIds(store)).toEqual(['a']);
@@ -52,7 +52,7 @@ describe('ContentStore structural changes', () => {
         const saved: TreeNode[] = [];
         const store = storeWith(workingPersistence(saved));
 
-        expect(await store.moveUpAndSave('a')).toBe(false);
+        expect(await store.moveAndSave('a', 'up')).toBe(false);
         expect(await store.removeNodeAndSave('root')).toBe(false);
         expect(await store.addNodeAndSave('a', 'text')).toBeNull();
         expect(saved).toHaveLength(0);

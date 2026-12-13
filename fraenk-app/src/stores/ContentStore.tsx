@@ -1,9 +1,9 @@
 import { makeAutoObservable, runInAction, toJS } from 'mobx';
-import type { NodeType, TreeNode } from "../interfaces/TreeNode.ts";
+import type { MoveKind, NodeType, TreeNode } from "../interfaces/TreeNode.ts";
 import type { ContentPersistence } from "../interfaces/ContentPersistence.ts";
 import { HttpContentPersistence } from "../adapters/HttpContentPersistence.ts";
 import { createNode } from "../tree/createNode.ts";
-import { findNode, indent, insertChild, moveDown, moveUp, outdent, removeNode } from "../tree/treeOperations.ts";
+import { canMove, findNode, insertChild, move, removeNode } from "../tree/treeOperations.ts";
 
 export class ContentStore {
   root: TreeNode | null = null;
@@ -77,20 +77,12 @@ export class ContentStore {
     return this.mutateAndSave((root) => removeNode(root, id));
   }
 
-  moveUpAndSave(id: string): Promise<boolean> {
-    return this.mutateAndSave((root) => moveUp(root, id));
+  moveAndSave(id: string, kind: MoveKind): Promise<boolean> {
+    return this.mutateAndSave((root) => move(root, id, kind));
   }
 
-  moveDownAndSave(id: string): Promise<boolean> {
-    return this.mutateAndSave((root) => moveDown(root, id));
-  }
-
-  indentAndSave(id: string): Promise<boolean> {
-    return this.mutateAndSave((root) => indent(root, id));
-  }
-
-  outdentAndSave(id: string): Promise<boolean> {
-    return this.mutateAndSave((root) => outdent(root, id));
+  canMove(id: string, kind: MoveKind): boolean {
+    return this.root !== null && canMove(this.root, id, kind);
   }
 
   cancelChanges() {

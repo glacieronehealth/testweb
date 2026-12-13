@@ -1,7 +1,9 @@
 import './controls.scss';
+import type { ReactNode } from 'react';
+import type { MoveKind } from '../interfaces/TreeNode.ts';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
 import ControlButton from './ControlButton.tsx';
-import { CONTROL_ICON_SIZE, Pencil, Save, Trash2, X } from './icons';
+import { ArrowDown, ArrowUp, CONTROL_ICON_SIZE, IndentDecrease, IndentIncrease, Pencil, Save, Trash2, X } from './icons';
 
 interface NodeControlsProps {
     actions: NodeActions;
@@ -9,14 +11,24 @@ interface NodeControlsProps {
     canEdit: boolean;
 }
 
-const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
-    const { isEditing, saving, saveError } = actions;
+const MOVE_BUTTONS: { kind: MoveKind; title: string; icon: ReactNode }[] = [
+    { kind: 'up', title: 'Move up', icon: <ArrowUp size={CONTROL_ICON_SIZE} /> },
+    { kind: 'down', title: 'Move down', icon: <ArrowDown size={CONTROL_ICON_SIZE} /> },
+    { kind: 'outdent', title: 'Move out of the parent', icon: <IndentDecrease size={CONTROL_ICON_SIZE} /> },
+    { kind: 'indent', title: 'Move into the previous component', icon: <IndentIncrease size={CONTROL_ICON_SIZE} /> },
+];
 
-    if (!canEdit && !actions.canRemove) return null;
+const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
+    const { isEditing, isRoot, saving, error } = actions;
+
+    if (!canEdit && isRoot) return null;
 
     return (
         <div className="nodeControls">
-            {isEditing && saveError && <span className="saveError" role="alert">Save failed: {saveError}</span>}
+            {error && <span className="saveError" role="alert">Failed: {error}</span>}
+            {!isEditing && !isRoot && MOVE_BUTTONS.map(({ kind, title, icon }) => (
+                <ControlButton key={kind} title={title} icon={icon} disabled={!actions.canMove(kind)} onClick={() => { actions.move(kind); }} />
+            ))}
             {canEdit && (isEditing ? (
                 <>
                     <ControlButton title="Save" icon={<Save size={CONTROL_ICON_SIZE} />} disabled={saving} onClick={actions.save} />
@@ -25,7 +37,7 @@ const NodeControls = ({ actions, canEdit }: NodeControlsProps) => {
             ) : (
                 <ControlButton title="Edit" icon={<Pencil size={CONTROL_ICON_SIZE} />} onClick={actions.edit} />
             ))}
-            {actions.canRemove && (
+            {!isRoot && (
                 <ControlButton title="Delete" icon={<Trash2 size={CONTROL_ICON_SIZE} />} disabled={isEditing && saving} onClick={actions.remove} />
             )}
         </div>
