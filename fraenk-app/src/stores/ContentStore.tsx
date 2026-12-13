@@ -72,7 +72,7 @@ export class ContentStore {
     this.error = null;
     try {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const data = (await res.json()) as TreeNode;
       runInAction(() => {
         this.root = data;

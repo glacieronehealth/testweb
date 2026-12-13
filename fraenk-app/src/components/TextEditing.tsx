@@ -6,7 +6,7 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { TextStyle } from '@tiptap/extension-text-style';
 import FontFamily from '@tiptap/extension-font-family';
-import { useStores } from '../stores/RootStore';
+import { useStores } from '../stores/StoreContext.ts';
 import { TipTapAdapter } from '../adapters/TipTapAdapter.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import { valueOf } from '../interfaces/TreeNode.tsx';

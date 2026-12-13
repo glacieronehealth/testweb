@@ -1,4 +1,3 @@
-import { createContext, useContext } from 'react';
 import { ContentStore } from './ContentStore';
 import { EditorStore } from './EditorStore';
 import { ModeStore } from './ModeStore';
@@ -19,8 +18,4 @@ export class RootStore {
 }
 
 export const rootStore = new RootStore();
-const StoreContext = createContext<RootStore>(rootStore);
-
-export const StoreProvider = StoreContext.Provider;
-export const useStores = () => useContext(StoreContext);
 

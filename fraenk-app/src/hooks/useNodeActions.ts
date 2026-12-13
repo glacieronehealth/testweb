@@ -1,4 +1,4 @@
-import { useStores } from '../stores/RootStore';
+import { useStores } from '../stores/StoreContext.ts';
 import type { TreeNode } from '../interfaces/TreeNode.tsx';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
 

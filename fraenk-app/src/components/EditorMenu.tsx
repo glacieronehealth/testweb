@@ -2,7 +2,7 @@ import './EditorMenu.scss';
 import type { ReactNode } from 'react';
 import type { ChangeEvent } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useStores } from '../stores/RootStore';
+import { useStores } from '../stores/StoreContext.ts';
 import type { HeadingLevel } from '../interfaces/EditorAdapter.ts';
 import {
     AlignCenter,

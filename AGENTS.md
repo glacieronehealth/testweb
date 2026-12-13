@@ -12,7 +12,7 @@ Guidance for AI agents (and humans) working in this repository. Read this first.
 
 Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned out to be too tightly coupled to cloud offerings.
 
-**The project is in an early phase.** Several required features (content persistence, multi-page/routing/menus, more node types) are planned but not yet implemented. See [Known gaps](#known-gaps--planned-work).
+**The project is in an early phase.** Several required features (multi-page/routing/menus, more node types, adding/moving nodes) are planned but not yet implemented. See [Known gaps](#known-gaps--planned-work).
 
 ## Repository layout
 
@@ -28,9 +28,10 @@ Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) tur
     │   ├── fraenk.json     ← the content file (single site, single page for now)
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
-        ├── components/    ← one component per node type + page frame (Header/Footer)
-        ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, ControlHandlers)
-        └── stores/        ← MobX state (RootStore → ContentStore, EditorStore, ModeStore)
+        ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
+        ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, EditorAdapter)
+        ├── hooks/         ← shared React hooks (useNodeActions)
+        └── stores/        ← MobX state (RootStore → ContentStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
 ```
 
 ## Commands (yarn)
@@ -61,22 +62,22 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 
 ### Data model
 - Content is a tree of `TreeNode`s (`src/interfaces/TreeNode.tsx`): `{ id, type, props?, children? }`.
-- `type` is currently `'section' | 'text' | 'list'`; only `text` has a dedicated component. `section`/`list` render their children directly in `Page.tsx` — replace with real components as they are implemented.
+- `type` is currently `'section' | 'text' | 'list'`; only `text` has a dedicated component. Types without a component (`section`/`list`) render their children directly in `Page.tsx` — replace with real components as they are implemented.
 - The root is a single `TreeNode` (`public/fraenk.json`). Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
 - `Header`/`Footer` are hardcoded components: the page frame is code, the page body is JSON.
 
 ### Rendering
-- `Page.tsx` holds the single dispatch point (`renderNode` switch on `node.type`). Adding a node type = implement a component + one case in the switch + extend the `type` union.
-- Node components receive only `{ node }` (`NodeComponentProps`) and read stores via `useStores()` — they stay self-contained and mode-aware.
+- `components/nodeRegistry.ts` is the single dispatch point (`componentFor(type)`), used by `Page.tsx`. Adding a node type = implement a component + one entry in `NODE_COMPONENTS` + extend the `type` union.
+- Node components receive only `{ node }` (`NodeComponentProps`). They render their content inside `NodeFrame`, which handles the mode and the edit controls. Node components **must be wrapped with `observer`**, otherwise they do not re-render when the node's props change (e.g. after save/cancel).
 
 ### State (MobX)
-- `RootStore` composes three single-responsibility stores; components access them through the `useStores()` context and are wrapped with `observer`.
+- `RootStore` composes single-responsibility stores; components access them through `useStores()` (`stores/StoreContext.ts`) and are wrapped with `observer`.
 - `ContentStore` — owns the content tree and **all** mutations (`updateNodeProps`, `addChild`, `removeNode`, …).
 - `EditorStore` — UI state: which node is selected / in edit mode (exactly one at a time).
 - `ModeStore` — the render mode (`production` / `dev`).
 
 ### Editing UI
-- Edit/delete controls are plain buttons in the component, driven via `ControlHandlers`.
+- `NodeFrame` (generic wrapper) + `NodeControls` (edit/save/cancel/delete buttons) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
 ### Styling & assets
@@ -91,14 +92,14 @@ Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root:
 |---|---|
 | `GET /app-mode.json` | Always returns `"dev"` — serving `dist/` through this server enables the editor. |
 | `GET /…` | Static files from `fraenk-app/dist/` (path-traversal protected via `safeJoin`). |
-| `POST /api/action` | JSON body, ≤ 1 MB. `ping` is implemented; **`save-item` is a STUB** — intended contract: the client POSTs the modified node/content and the server writes it back into the JSON content file. **Not implemented yet** (the client-side save call is missing as well). |
+| `POST /api/action` | JSON body, ≤ 1 MB. `ping` and `save-item` are implemented: the client (`HttpContentPersistence`) POSTs `{ action, pageId, content }`; the server validates `pageId`, requires the page file to exist, and atomically rewrites `<pageId>.json` in the content directory. |
 | `POST /api/upload?name=…` | Raw bytes, ≤ 10 MB → `./uploads/`; refuses to overwrite existing files (`EEXIST` → 409). |
 
 Built-in hardening: request-body size limits, path checks, no-overwrite uploads. The server binds `0.0.0.0` — do not expose it beyond trusted networks.
 
 ## Docker & security policy
 
-- **All `yarn`/`node` commands must run inside the Docker container** to mitigate supply-chain attacks and other software-project risks. `run.sh` and `Dockerfile` belong at the repo root; **they currently live in the parent folder of `/work` (outside this container's project tree) and will be moved in during the project cleanup.**
+- **All `yarn`/`node` commands must run inside the Docker container** to mitigate supply-chain attacks and other software-project risks. `run.sh` and `Dockerfile` live at the repo root.
 - Production = pure static files → minimal attack surface, hostable anywhere (GitHub Pages is the target, but any webserver works).
 - Text content is TipTap HTML rendered via `dangerouslySetInnerHTML`. Trust boundary: the content is author-written. If arbitrary or third-party input can ever reach the JSON files, sanitize before rendering.
 
@@ -112,16 +113,16 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
   - **I**: `NodeComponentProps` / `ControlHandlers` are the contracts between components and the store world.
 - Keep the structure clear: components in `components/`, contracts in `interfaces/`, state in `stores/`.
 - `yarn lint` and `yarn build` (tsc) must pass before a change is considered done.
-- No test suite exists yet; introduce one as the project stabilizes.
+- `yarn lint` currently passes without errors or warnings; keep it that way.
+- No test suite exists yet; one (Vitest, starting with the tree operations) is planned.
 
 ## Known gaps & planned work
 
-- **Content persistence** (`save-item`) is a stub on both sides — planned as one of the next steps.
+- **Adding/moving nodes**: add-node picker, up/down and indent/outdent moves, a container root (`section`) and a `panel` node (column-ratio array + rows) are planned, together with tree operations in the store and a Vitest suite.
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
 - **Node types** `section` and `list` have no dedicated components yet.
-- **Docker files** (`run.sh`, `Dockerfile`) are not yet in the tree (see above).
 - **README inconsistency**: `fraenk-app/README.md` says to start the server with `node ../server.js`, but `server.js` resolves paths relative to the CWD and must be run from the repo root (`node server.js`) — the README should be corrected.
-- Minor: `ModeStore.loadJson` swallows fetch errors silently (empty `catch`); the root node cannot be deleted (intentional for now).
+- Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
 
 ## Pointers
 
@@ -130,5 +131,4 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 - ESLint config: `fraenk-app/eslint.config.js`
 
 ## Things to note
- 1.  ModeStore.loadJson  has an empty  catch  (silent failure) — noted as a minor gap.
- 2.  server.js  binds  0.0.0.0  — documented as "don't expose beyond trusted networks".
+1.  server.js  binds  0.0.0.0  — documented as "don't expose beyond trusted networks".

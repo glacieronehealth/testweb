@@ -1,5 +1,5 @@
 import "./Page.scss"
-import { useStores } from '../stores/RootStore';
+import { useStores } from '../stores/StoreContext.ts';
 import { observer } from 'mobx-react-lite';
 import { Fragment } from 'react';
 import type { TreeNode } from '../interfaces/TreeNode.tsx';

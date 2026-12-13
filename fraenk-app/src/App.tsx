@@ -1,17 +1,16 @@
 import './App.css'
-import { observer } from 'mobx-react-lite';
-import { rootStore } from './stores/RootStore.tsx';
+import { useEffect } from 'react';
+import { rootStore } from './stores/RootStore.ts';
 
 import Footer from './components/Footer.tsx'
 import Header from './components/Header.tsx'
 import Page from './components/Page.tsx'
 
 function App() {
-    const contentStore = rootStore.contentStore;
-    const modeStore = rootStore.modeStore;
-
-    contentStore.loadJson("/fraenk.json");
-    modeStore.loadJson("/app-mode.json");
+    useEffect(() => {
+        void rootStore.contentStore.loadJson("/fraenk.json");
+        void rootStore.modeStore.loadJson("/app-mode.json");
+    }, []);
 
     return  (
         <div>
@@ -22,4 +21,4 @@ function App() {
         );
 }
 
-export default observer(App)
+export default App

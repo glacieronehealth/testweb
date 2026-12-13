@@ -2,7 +2,7 @@ import './NodeFrame.scss';
 import { Fragment, Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useStores } from '../stores/RootStore';
+import { useStores } from '../stores/StoreContext.ts';
 import { useNodeActions } from '../hooks/useNodeActions.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import NodeControls from './NodeControls.tsx';

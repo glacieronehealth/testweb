@@ -7,6 +7,7 @@ export interface TreeNode {
 }
 
 export function valueOf(node: TreeNode): string {
-  return String(node.props?.value ?? "");
+  const value = node.props?.value;
+  return typeof value === 'string' ? value : "";
 }
 
