@@ -1,5 +1,5 @@
 import { useStores } from '../stores/StoreContext.ts';
-import type { TreeNode } from '../interfaces/TreeNode.tsx';
+import type { TreeNode } from '../interfaces/TreeNode.ts';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
 
 // Edit-lifecycle actions of one node (edit, save, cancel, delete), shared by all node components.

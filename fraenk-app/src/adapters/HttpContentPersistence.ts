@@ -1,5 +1,5 @@
 import type { ContentPersistence } from '../interfaces/ContentPersistence.ts';
-import type { TreeNode } from '../interfaces/TreeNode.tsx';
+import type { TreeNode } from '../interfaces/TreeNode.ts';
 
 export class HttpContentPersistence implements ContentPersistence {
     async savePage(pageId: string, root: TreeNode): Promise<void> {

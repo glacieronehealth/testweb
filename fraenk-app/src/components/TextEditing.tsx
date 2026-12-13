@@ -9,7 +9,7 @@ import FontFamily from '@tiptap/extension-font-family';
 import { useStores } from '../stores/StoreContext.ts';
 import { TipTapAdapter } from '../adapters/TipTapAdapter.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
-import { valueOf } from '../interfaces/TreeNode.tsx';
+import { valueOf } from '../interfaces/TreeNode.ts';
 import EditorMenu from './EditorMenu';
 import './Text.scss';
 

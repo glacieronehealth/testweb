@@ -1,4 +1,4 @@
-import type { TreeNode } from './TreeNode.tsx';
+import type { TreeNode } from './TreeNode.ts';
 
 // Contract for storing a page. `pageId` is a logical name (e.g. "fraenk"),
 // never a file system path; the backend decides where it ends up.

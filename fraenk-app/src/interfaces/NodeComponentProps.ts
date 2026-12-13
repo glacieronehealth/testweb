@@ -1,4 +1,4 @@
-import type { TreeNode } from './TreeNode.tsx';
+import type { TreeNode } from './TreeNode.ts';
 
 export interface NodeComponentProps {
     node: TreeNode;

@@ -1,7 +1,12 @@
 
+// All node types the content model knows, in the order they are offered to the user.
+export const NODE_TYPES = ['section', 'text', 'list'] as const;
+
+export type NodeType = (typeof NODE_TYPES)[number];
+
 export interface TreeNode {
   id: string;
-  type: 'section' | 'text' | 'list';
+  type: NodeType;
   props?: Record<string, unknown>;
   children?: TreeNode[];
 }

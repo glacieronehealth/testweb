@@ -31,6 +31,7 @@ Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) tur
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
         ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, EditorAdapter)
         ├── hooks/         ← shared React hooks (useNodeActions)
+        ├── tree/          ← pure tree logic (treeOperations, createNode) + unit tests
         └── stores/        ← MobX state (RootStore → ContentStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
 ```
 
@@ -43,6 +44,7 @@ App commands run from `fraenk-app/`. **All `yarn`/`node` invocations must run in
 | `yarn dev` | Vite dev server (HMR), default port 5173. `predev` writes `public/app-mode.json` = `$APP_MODE`, default `production`. |
 | `yarn build` | `tsc -b && vite build` → `dist/`. `prebuild` always writes `app-mode.json` = `"production"`. |
 | `yarn lint` | ESLint. |
+| `yarn test` | Vitest unit tests (`src/**/*.test.ts`, node environment, pure logic only). |
 | `yarn preview` | Serves the built `dist/` locally. |
 | `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./fraenk-app/dist` and `./uploads` relative to the CWD). |
 
@@ -61,9 +63,9 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ## Architecture
 
 ### Data model
-- Content is a tree of `TreeNode`s (`src/interfaces/TreeNode.tsx`): `{ id, type, props?, children? }`.
-- `type` is currently `'section' | 'text' | 'list'`; only `text` has a dedicated component. Types without a component (`section`/`list`) render their children directly in `Page.tsx` — replace with real components as they are implemented.
-- The root is a single `TreeNode` (`public/fraenk.json`). Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
+- Content is a tree of `TreeNode`s (`src/interfaces/TreeNode.ts`): `{ id, type, props?, children? }`.
+- `type` is one of `NODE_TYPES` (`'section' | 'text' | 'list'`); only `text` has a dedicated component. Types without a component (`section`/`list`) render their children directly in `Page.tsx` — replace with real components as they are implemented.
+- The root is a `section` container `TreeNode` (`public/fraenk.json`) whose children are the page body. Only container types (`canHaveChildren` in `tree/treeOperations.ts`) may have children; the root can be neither removed nor moved. Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
 - `Header`/`Footer` are hardcoded components: the page frame is code, the page body is JSON.
 
 ### Rendering
@@ -72,7 +74,8 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 
 ### State (MobX)
 - `RootStore` composes single-responsibility stores; components access them through `useStores()` (`stores/StoreContext.ts`) and are wrapped with `observer`.
-- `ContentStore` — owns the content tree and **all** mutations (`updateNodeProps`, `addChild`, `removeNode`, …).
+- `ContentStore` — owns the content tree and **all** mutations (`updateNodeProps`, `addNodeAndSave`, `removeNodeAndSave`, `moveUp/Down/indent/outdentAndSave`). Structural changes run through `mutateAndSave`: persisted immediately, rolled back on failure. The tree algorithms themselves are pure functions in `tree/treeOperations.ts`; new nodes come from `tree/createNode.ts`.
+- MobX pitfall: with observable trees, never use the value of `x ??= {}` — re-read `x` after assigning (the expression yields the raw object, not the observable).
 - `EditorStore` — UI state: which node is selected / in edit mode (exactly one at a time).
 - `ModeStore` — the render mode (`production` / `dev`).
 
@@ -109,16 +112,15 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 - Follow SOLID:
   - **D**: stores and components depend on the interfaces in `src/interfaces/`, not on each other's internals.
   - **S**: each store has one responsibility; they are composed in `RootStore`, not subclassed.
-  - **O/C**: new node types are added without modifying existing components (the `Page.tsx` switch is the single controlled extension point).
-  - **I**: `NodeComponentProps` / `ControlHandlers` are the contracts between components and the store world.
+  - **O/C**: new node types are added without modifying existing components (the registry in `nodeRegistry.ts` is the single controlled extension point).
+  - **I**: `NodeComponentProps` / `NodeActions` are the contracts between components and the store world.
 - Keep the structure clear: components in `components/`, contracts in `interfaces/`, state in `stores/`.
-- `yarn lint` and `yarn build` (tsc) must pass before a change is considered done.
-- `yarn lint` currently passes without errors or warnings; keep it that way.
-- No test suite exists yet; one (Vitest, starting with the tree operations) is planned.
+- `yarn lint`, `yarn build` and `yarn test` must pass without errors or warnings.
+- Logic without UI (tree operations, stores) gets unit tests next to the source (`*.test.ts`).
 
 ## Known gaps & planned work
 
-- **Adding/moving nodes**: add-node picker, up/down and indent/outdent moves, a container root (`section`) and a `panel` node (column-ratio array + rows) are planned, together with tree operations in the store and a Vitest suite.
+- **Adding/moving nodes**: the tree operations and store methods exist and are tested, but the UI is missing: add-node picker (also needed for an empty root), up/down and indent/outdent controls (to be disabled while a node is being edited, since saving persists pending edits), and a `panel` node (column-ratio array + rows).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
 - **Node types** `section` and `list` have no dedicated components yet.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.

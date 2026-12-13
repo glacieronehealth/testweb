@@ -2,7 +2,7 @@ import "./Page.scss"
 import { useStores } from '../stores/StoreContext.ts';
 import { observer } from 'mobx-react-lite';
 import { Fragment } from 'react';
-import type { TreeNode } from '../interfaces/TreeNode.tsx';
+import type { TreeNode } from '../interfaces/TreeNode.ts';
 import { componentFor } from './nodeRegistry.ts';
 
 function renderNode(node: TreeNode) {

@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { observer } from 'mobx-react-lite';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
-import { valueOf } from '../interfaces/TreeNode.tsx';
+import { valueOf } from '../interfaces/TreeNode.ts';
 import NodeFrame from './NodeFrame.tsx';
 
 // Loaded on demand: the editor is only needed in dev mode, never in production.

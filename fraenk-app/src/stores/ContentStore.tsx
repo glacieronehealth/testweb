@@ -1,7 +1,9 @@
 import { makeAutoObservable, runInAction, toJS } from 'mobx';
-import type { TreeNode } from "../interfaces/TreeNode.tsx";
+import type { NodeType, TreeNode } from "../interfaces/TreeNode.ts";
 import type { ContentPersistence } from "../interfaces/ContentPersistence.ts";
 import { HttpContentPersistence } from "../adapters/HttpContentPersistence.ts";
+import { createNode } from "../tree/createNode.ts";
+import { findNode, indent, insertChild, moveDown, moveUp, outdent, removeNode } from "../tree/treeOperations.ts";
 
 export class ContentStore {
   root: TreeNode | null = null;
@@ -46,18 +48,45 @@ export class ContentStore {
     }
   }
 
-  // Deletion is persisted immediately; if saving fails it is rolled back.
-  async removeNodeAndSave(id: string): Promise<boolean> {
+  // Structural changes are persisted immediately; if saving fails they are rolled back.
+  private async mutateAndSave(mutation: (root: TreeNode) => boolean): Promise<boolean> {
     const before = this.toPlainJson();
-    this.removeNode(id);
+    if (!this.root || !before || !mutation(this.root)) return false;
     const ok = await this.save();
-    if (!ok && before) {
+    if (!ok) {
       runInAction(() => {
         this.root = before;
         this.revision++;
       });
     }
     return ok;
+  }
+
+  // Resolves to the id of the new node, or null if it could not be added or saved.
+  async addNodeAndSave(parentId: string, type: NodeType, index?: number): Promise<string | null> {
+    const node = createNode(type);
+    const ok = await this.mutateAndSave((root) => insertChild(root, parentId, node, index));
+    return ok ? node.id : null;
+  }
+
+  removeNodeAndSave(id: string): Promise<boolean> {
+    return this.mutateAndSave((root) => removeNode(root, id));
+  }
+
+  moveUpAndSave(id: string): Promise<boolean> {
+    return this.mutateAndSave((root) => moveUp(root, id));
+  }
+
+  moveDownAndSave(id: string): Promise<boolean> {
+    return this.mutateAndSave((root) => moveDown(root, id));
+  }
+
+  indentAndSave(id: string): Promise<boolean> {
+    return this.mutateAndSave((root) => indent(root, id));
+  }
+
+  outdentAndSave(id: string): Promise<boolean> {
+    return this.mutateAndSave((root) => outdent(root, id));
   }
 
   cancelChanges() {
@@ -88,53 +117,10 @@ export class ContentStore {
     }
   }
 
-  updateNodeType(node: TreeNode, nextType: TreeNode['type']) {
-    node.type = nextType;
-  }
-
   updateNodeProps(id: string, patch: Record<string, unknown>) {
-    const node = this.findNode(id);
-    if (node?.props) Object.assign(node.props, patch);
-  }
-
-  addChild(parentId: string, child: TreeNode) {
-    const parent = this.findNode(parentId);
-    if (!parent) return;
-    (parent.children ??= []).push(child);
-  }
-
-  removeChild(parentId: string, childId: string) {
-    const parent = this.findNode(parentId);
-    if (parent?.children)
-      parent.children = parent.children.filter(c => c.id !== childId);
-  }
-
-  removeNode(id: string) {
-    // The root node cannot be removed (yet).
-    if (this.root?.id === id) return;
-    const parent = this.findParent(id);
-    if (parent?.children)
-      parent.children = parent.children.filter(c => c.id !== id);
-  }
-
-  findParent(id: string, current: TreeNode | null = this.root): TreeNode | null {
-    if (!current) return null;
-    for (const child of current.children ?? []) {
-      if (child.id === id) return current;
-      const found = this.findParent(id, child);
-      if (found) return found;
-    }
-    return null;
-  }
-
-  findNode(id: string, current: TreeNode | null = this.root): TreeNode | null {
-    if (!current) return null;
-    if (current.id === id) return current;
-    for (const child of current.children ?? []) {
-      const found = this.findNode(id, child);
-      if (found) return found;
-    }
-    return null;
+    const node = this.root && findNode(this.root, id);
+    if (!node) return;
+    node.props = { ...node.props, ...patch };
   }
 
   toPlainJson() {

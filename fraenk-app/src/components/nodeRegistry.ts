@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
-import type { TreeNode } from '../interfaces/TreeNode.tsx';
+import type { TreeNode } from '../interfaces/TreeNode.ts';
 import Text from './Text.tsx';
 
 // Maps a node type to its component. Adding a node type = one entry here
