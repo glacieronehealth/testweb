@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { listAssets } from './assetStore.js';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./fraenk-app/dist');
@@ -30,6 +31,11 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.mp4': 'video/mp4',
+  '.mpeg': 'video/mpeg',
+  '.pdf': 'application/pdf',
 };
 
 function safeJoin(baseDir, relPath) {
@@ -95,6 +101,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       if (url.pathname === MODE_FILE) {
         return sendJson(res, 200, "dev");
+      }
+      if (url.pathname === '/api/assets') {
+        return sendJson(res, 200, await listAssets(CONTENT_DIR));
       }
       const target = safeJoin(PUBLIC_DIR, url.pathname === '/' ? 'index.html' : url.pathname);
       if (!target) {

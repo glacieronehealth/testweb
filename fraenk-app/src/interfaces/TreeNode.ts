@@ -1,7 +1,7 @@
 
 // All node types the content model knows, in the order they are offered to the user.
 // `cell` only exists inside a `panel` and is created by it, never by the user.
-export const NODE_TYPES = ['section', 'text', 'panel', 'list', 'cell'] as const;
+export const NODE_TYPES = ['section', 'text', 'image', 'panel', 'list', 'cell'] as const;
 
 export type NodeType = (typeof NODE_TYPES)[number];
 
@@ -20,3 +20,8 @@ export function valueOf(node: TreeNode): string {
   return typeof value === 'string' ? value : "";
 }
 
+
+export function stringProp(node: TreeNode, key: string): string {
+  const value = node.props?.[key];
+  return typeof value === 'string' ? value : "";
+}

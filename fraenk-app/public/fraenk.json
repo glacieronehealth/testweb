@@ -3,6 +3,14 @@
     "type": "section",
     "children": [
         {
+            "id": "5e60a4ef-aa3f-4b5c-88d8-5033fd6ba9cd",
+            "type": "image",
+            "props": {
+                "src": "uploads/2026/12/bucaramanga.jpg",
+                "alt": "Bucaramanga as seen from the airport access road"
+            }
+        },
+        {
             "id": "fdd1dab5-12ff-4fcd-bb03-0217075daa75",
             "type": "text",
             "props": {
@@ -18,10 +26,10 @@
                     "type": "cell",
                     "children": [
                         {
-                            "id": "57a6de00-bf56-445a-9d52-a80b126cb9a8",
+                            "id": "385e016d-9ae3-4058-bca5-6de6f0dbca79",
                             "type": "text",
                             "props": {
-                                "value": "<p></p><p style=\"text-align: center;\"><strong>TOP LEFT PANEL</strong></p><p></p>"
+                                "value": "<p style=\"text-align: center;\"><strong>TOP LEFT PANEL</strong></p>"
                             }
                         }
                     ]
@@ -44,10 +52,12 @@
                     "type": "cell",
                     "children": [
                         {
-                            "id": "acd8f519-6852-40b2-879f-bc25ed599f4c",
-                            "type": "text",
+                            "id": "ede67926-876c-418d-8ae5-dedf3adbba45",
+                            "type": "image",
                             "props": {
-                                "value": "<p>left cell, second row</p>"
+                                "src": "uploads/2026/12/fraenk.jpg",
+                                "alt": "A sheet of paper and a pen",
+                                "caption": "Image caption"
                             }
                         }
                     ]

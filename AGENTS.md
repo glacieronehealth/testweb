@@ -20,6 +20,7 @@ Fraenk was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) tur
 /work
 ├── AGENTS.md            ← this file
 ├── server.js            ← content-editing server (plain Node, no deps) — see below
+├── assetStore.js        ← asset library scan used by server.js (tests: `node --test assetStore.test.js`, run in the container)
 ├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)
 ├── Dockerfile           ← Dockerfile for the node:24 container
 │
@@ -64,7 +65,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 
 ### Data model
 - Content is a tree of `TreeNode`s (`src/interfaces/TreeNode.ts`): `{ id, type, props?, children? }`.
-- `type` is one of `NODE_TYPES` (`'section' | 'text' | 'panel' | 'list' | 'cell'`). `list` has no component yet.
+- `type` is one of `NODE_TYPES` (`'section' | 'text' | 'image' | 'panel' | 'list' | 'cell'`). `list` has no component yet.
 - The root is a `section` container `TreeNode` (`public/fraenk.json`) whose children are the page body. Only container types (`canHaveChildren` in `tree/treeOperations.ts`) may have children; `CHILD_RULES`/`acceptsChild` define which type may go into which (sections, lists and cells accept anything but cells; panels accept only cells). Fixed nodes (`isFixed`: the root and cells) can be neither removed nor moved; outdent climbs to the nearest ancestor that accepts the node, so it skips cells and panels. Multi-page sites, folder structures, routing and menus are planned and will need new interfaces and mechanisms — the content model is **not frozen**.
 - **Panel**: `{ type: 'panel', props: { columns: number[], rows: number } }`. `columns` are relative widths (2–4 integers, each 1–12, e.g. `[1, 4, 1]`); every row repeats them. Children are `cell` nodes in row-major order (`columns.length * rows`), each a container for arbitrary nodes. `tree/panelLayout.ts` validates layouts and `applyPanelLayout` resizes a panel keeping cell positions; cells that no longer fit are merged into the nearest remaining cell, content is never lost.
 - `Header`/`Footer` are hardcoded components: the page frame is code, the page body is JSON.
@@ -85,6 +86,11 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for fixed nodes; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
+### Assets & images
+- Assets live in `<content dir>/uploads/<YYYY>/<MM>/<file>` (identical in `public/` and `dist/`; Vite copies `public/` to `dist/`). Allowed types (allow-list in `assetStore.js`): jpg, jpeg, png, webp, gif, avif, svg (images), mp4, mpeg (video), pdf (document).
+- Optional sidecar `<name>.json` per file: `{ filename, title?, alt?, description?, keywords?: string[] }`; `filename` links it to its file. Files without sidecar are still listed. One file per asset keeps parallel edits conflict-free.
+- `image` node: `props: { src, alt?, caption? }`, `src` is relative to the base URL (`assetUrl()` in `src/assets/assetLogic.ts`). Production renders a plain `<figure><img loading="lazy">`; `ImageEditing` and `AssetBrowser` are lazy-loaded and dev-only. `AssetStore` loads the list through the `AssetRepository` contract (`HttpAssetRepository`); filtering is client-side (`assetLogic.ts`).
+
 ### Styling & assets
 - Global CSS variables in `src/index.css`; per-component SCSS (e.g. `Text.scss`, `Page.scss`) via `sass-embedded`.
 - **Responsive / mobile-first is a hard requirement.** Write CSS for narrow screens first and add `min-width` media queries for larger ones. Panels stack their cells in one column below 640px (`$panel-breakpoint` in `Panel.scss`) and use the ratios above that. Every new component must be usable on a phone (no fixed widths, touch-sized controls).
@@ -97,6 +103,7 @@ Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root:
 | Route | Behavior |
 |---|---|
 | `GET /app-mode.json` | Always returns `"dev"` — serving `dist/` through this server enables the editor. |
+| `GET /api/assets` | JSON list of the asset library (see below), scanned from the content directory. |
 | `GET /…` | Static files from `fraenk-app/dist/` (path-traversal protected via `safeJoin`). |
 | `POST /api/action` | JSON body, ≤ 1 MB. `ping` and `save-item` are implemented: the client (`HttpContentPersistence`) POSTs `{ action, pageId, content }`; the server validates `pageId`, requires the page file to exist, and atomically rewrites `<pageId>.json` in the content directory. |
 | `POST /api/upload?name=…` | Raw bytes, ≤ 10 MB → `./uploads/`; refuses to overwrite existing files (`EEXIST` → 409). |
@@ -126,6 +133,7 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 - **Panels**: no moving of nodes between cells other than indent/outdent, no per-row ratios, no content types besides text/section/panel yet (images, video planned). Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
+- **Assets**: selecting existing assets only; upload, sidecar editing, deleting/renaming and video/document nodes are not implemented yet. SVG must only ever be rendered via `<img>`, never inline.
 - **Node type** `list` has no component yet (not offered in the add picker). A newly added text node does not enter edit mode automatically.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
 
