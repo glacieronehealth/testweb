@@ -151,3 +151,8 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 - **Asset browser as modal**: choosing an image inside a small panel cell is cramped. Show `AssetBrowser` in a modal that covers the window (e.g. via a portal; focus handling, Escape to close).
 - **Styling options** (per node, stored in `props`, mobile-first): backgrounds of sections/containers, panels and text; text colour; vertical text position (top / centre / bottom); panel row height; more to be collected. Needs a design for how props map to CSS (e.g. a shared style editor and CSS variables) without hardcoding in components.
 - **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).
+- **Add button not visible**: the '+' (`AddNode`) of the outer container is not visible when the page content is long (it sits below the fold). Make it reachable, e.g. sticky or a visible add position.
+- **Sidecar editing**: edit title, alt text, description and keywords of existing assets in the asset browser (sidecar is only written on upload so far).
+- **Video node**: render mp4/mpeg assets (kind `video`) in production, with a selector limited to videos. Larger files than the 10 MB upload limit still have to be placed manually.
+- **PDF / document node**: offer PDFs for download via links, with a generic (non-trademarked) icon; see the `document` kind. Other types like docx, xlsx, zip are deliberately not allowed yet.
+- **Assets, later**: deleting/renaming (needs a reference check across pages), image/SVG editor (lazy, dev-only).
