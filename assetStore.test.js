@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { kindOf, listAssets, normalizeMeta } from './assetStore.js';
+import { folderFor, kindOf, listAssets, normalizeMeta, sanitizeFilename, storeAsset } from './assetStore.js';
 
 describe('kindOf', () => {
   it('maps allowed extensions case-insensitively and rejects the rest', () => {
@@ -67,5 +67,63 @@ describe('listAssets', () => {
 
   it('returns an empty list if there is no asset folder', async () => {
     assert.deepEqual(await listAssets(path.join(dir, 'nope')), []);
+  });
+});
+
+describe('sanitizeFilename', () => {
+  it('keeps safe names and cleans the rest', () => {
+    assert.equal(sanitizeFilename('photo.JPG'), 'photo.jpg');
+    assert.equal(sanitizeFilename('Mein Bild (1) é.png'), 'Mein-Bild-1-e.png');
+    assert.equal(sanitizeFilename('../../etc/x.jpg'), 'x.jpg');
+    assert.equal(sanitizeFilename('..\\..\\win.jpg'), 'win.jpg');
+    assert.equal(sanitizeFilename('.hidden.jpg'), 'hidden.jpg');
+  });
+
+  it('rejects disallowed types and empty names', () => {
+    assert.equal(sanitizeFilename('a.docx'), null);
+    assert.equal(sanitizeFilename('a.json'), null);
+    assert.equal(sanitizeFilename('.jpg'), null);
+    assert.equal(sanitizeFilename('---.png'), null);
+  });
+});
+
+describe('folderFor', () => {
+  it('uses UTC with a two-digit month', () => {
+    assert.deepEqual(folderFor(new Date('2026-12-31T23:30:00-07:00')), { year: '2027', month: '01' });
+    assert.deepEqual(folderFor(new Date('2026-03-05T12:00:00Z')), { year: '2026', month: '03' });
+  });
+});
+
+describe('storeAsset', () => {
+  let dir;
+  const now = new Date('2026-03-05T12:00:00Z');
+
+  before(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'fraenk-store-'));
+  });
+
+  after(async () => {
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  it('writes file and sidecar, and the result shows up in listAssets', async () => {
+    const asset = await storeAsset(dir, {
+      name: 'My Photo.PNG', data: Buffer.from('x'), now,
+      meta: { title: 'T', description: 'D', keywords: ['a'], ignored: 1 },
+    });
+    assert.equal(asset.path, 'uploads/2026/03/My-Photo.png');
+    const sidecar = JSON.parse(await fs.readFile(path.join(dir, 'uploads/2026/03/My-Photo.json'), 'utf8'));
+    assert.deepEqual(sidecar, { filename: 'My-Photo.png', title: 'T', description: 'D', keywords: ['a'] });
+    assert.deepEqual((await listAssets(dir)).map((a) => a.path), [asset.path]);
+  });
+
+  it('refuses to overwrite a file or a sidecar', async () => {
+    await assert.rejects(storeAsset(dir, { name: 'My Photo.png', data: Buffer.from('y'), now }), { code: 'EEXIST' });
+    await assert.rejects(storeAsset(dir, { name: 'My Photo.jpg', data: Buffer.from('y'), now }), { code: 'EEXIST' });
+    assert.equal((await fs.readdir(path.join(dir, 'uploads/2026/03'))).length, 2);
+  });
+
+  it('rejects disallowed names', async () => {
+    await assert.rejects(storeAsset(dir, { name: 'x.exe', data: Buffer.from('y'), now }), { code: 'EINVAL' });
   });
 });

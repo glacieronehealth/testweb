@@ -4,6 +4,7 @@ import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
 import { assetFolders, assetUrl, filterAssets } from '../assets/assetLogic.ts';
 import type { Asset, AssetKind } from '../interfaces/Asset.ts';
+import AssetUpload from './AssetUpload.tsx';
 import { FileText, Film } from './icons.ts';
 
 interface AssetBrowserProps {
@@ -26,6 +27,7 @@ const AssetBrowser = observer(({ kind, onSelect, onClose }: AssetBrowserProps) =
     const { assetStore } = useStores();
     const [query, setQuery] = useState('');
     const [folder, setFolder] = useState('');
+    const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
         void assetStore.load();
@@ -34,6 +36,14 @@ const AssetBrowser = observer(({ kind, onSelect, onClose }: AssetBrowserProps) =
     const ofKind = useMemo(() => filterAssets(assetStore.assets, { kind }), [assetStore.assets, kind]);
     const folders = useMemo(() => assetFolders(ofKind), [ofKind]);
     const shown = useMemo(() => filterAssets(ofKind, { query, folder }), [ofKind, query, folder]);
+
+    if (uploading) {
+        return (
+            <div className="assetBrowser" role="dialog" aria-label="Upload">
+                <AssetUpload kind={kind} onUploaded={onSelect} onCancel={() => { setUploading(false); }} />
+            </div>
+        );
+    }
 
     return (
         <div className="assetBrowser" role="dialog" aria-label="Choose from the library">
@@ -52,6 +62,7 @@ const AssetBrowser = observer(({ kind, onSelect, onClose }: AssetBrowserProps) =
                     <option value="">All folders</option>
                     {folders.map((name) => <option key={name} value={name}>{name}</option>)}
                 </select>
+                <button type="button" onClick={() => { setUploading(true); }}>Upload…</button>
                 <button type="button" onClick={onClose}>Close</button>
             </div>
             {assetStore.error && <span className="saveError" role="alert">{assetStore.error}</span>}

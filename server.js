@@ -1,12 +1,11 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { listAssets } from './assetStore.js';
+import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './assetStore.js';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./fraenk-app/dist');
 const MODE_FILE = '/app-mode.json';
-const UPLOAD_DIR = path.resolve('./uploads');
 
 // Target directory for saved page JSON files.
 //   (default) / --dev        -> fraenk-app/dist
@@ -145,28 +144,27 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 3. POST File -> store raw bytes at predefined base directory
+    // 3. POST file -> asset library (uploads/YYYY/MM/); metadata for the sidecar comes as query parameters
     if (req.method === 'POST' && url.pathname === '/api/upload') {
-      const rawName = path.basename(url.searchParams.get('name') ?? '');
-      if (!rawName || rawName === '.' || rawName === '..') {
-        return sendJson(res, 400, { error: 'Missing or invalid filename' });
-      }
-
-      const target = safeJoin(UPLOAD_DIR, rawName);
-      if (!target) {
-        return sendJson(res, 403, { error: 'Forbidden' });
-      }
-
-      const data = await readBody(req, 10 * 1024 * 1024); // max. 10 MB
-      await fs.mkdir(UPLOAD_DIR, { recursive: true });
-      await fs.writeFile(target, data, { flag: 'wx' }); // 'wx' prevents silent overwriting
-      return sendJson(res, 201, { ok: true, file: rawName, size: data.length });
+      const q = url.searchParams;
+      const meta = {
+        title: q.get('title') ?? undefined,
+        alt: q.get('alt') ?? undefined,
+        description: q.get('description') ?? undefined,
+        keywords: q.get('keywords')?.split(','),
+      };
+      const data = await readBody(req, MAX_UPLOAD_BYTES);
+      const asset = await storeAsset(CONTENT_DIR, { name: q.get('name') ?? '', data, meta });
+      return sendJson(res, 201, asset);
     }
 
     sendJson(res, 404, { error: 'Endpoint not found' });
   } catch (err) {
     if (err.status === 413) {
       return sendJson(res, 413, { error: 'Request body too large' });
+    }
+    if (err.code === 'EINVAL') {
+      return sendJson(res, 400, { error: err.message });
     }
     if (err.code === 'EEXIST') {
       return sendJson(res, 409, { error: 'File already exists' });

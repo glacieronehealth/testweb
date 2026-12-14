@@ -13,6 +13,16 @@ export interface Asset {
     keywords?: string[];
 }
 
+// Descriptive data entered with an upload; stored in the sidecar.
+export interface AssetMeta {
+    title?: string;
+    alt?: string;
+    description?: string;
+    keywords?: string[];
+}
+
 export interface AssetRepository {
     listAssets(): Promise<Asset[]>;
+    // Rejects with the server's message, e.g. if the file already exists.
+    uploadAsset(file: File, meta: AssetMeta): Promise<Asset>;
 }

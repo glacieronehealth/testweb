@@ -89,7 +89,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ### Assets & images
 - Assets live in `<content dir>/uploads/<YYYY>/<MM>/<file>` (identical in `public/` and `dist/`; Vite copies `public/` to `dist/`). Allowed types (allow-list in `assetStore.js`): jpg, jpeg, png, webp, gif, avif, svg (images), mp4, mpeg (video), pdf (document).
 - Optional sidecar `<name>.json` per file: `{ filename, title?, alt?, description?, keywords?: string[] }`; `filename` links it to its file. Files without sidecar are still listed. One file per asset keeps parallel edits conflict-free.
-- `image` node: `props: { src, alt?, caption? }`, `src` is relative to the base URL (`assetUrl()` in `src/assets/assetLogic.ts`). Production renders a plain `<figure><img loading="lazy">`; `ImageEditing` and `AssetBrowser` are lazy-loaded and dev-only. `AssetStore` loads the list through the `AssetRepository` contract (`HttpAssetRepository`); filtering is client-side (`assetLogic.ts`).
+- `image` node: `props: { src, alt?, caption? }`, `src` is relative to the base URL (`assetUrl()` in `src/assets/assetLogic.ts`). Production renders a plain `<figure><img loading="lazy">`; `ImageEditing` and `AssetBrowser` are lazy-loaded and dev-only. `AssetUpload` (upload form with sidecar data) is part of the browser. `AssetStore` loads and uploads through the `AssetRepository` contract (`HttpAssetRepository`); filtering is client-side (`assetLogic.ts`).
 
 ### Styling & assets
 - Global CSS variables in `src/index.css`; per-component SCSS (e.g. `Text.scss`, `Page.scss`) via `sass-embedded`.
@@ -106,7 +106,7 @@ Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root:
 | `GET /api/assets` | JSON list of the asset library (see below), scanned from the content directory. |
 | `GET /…` | Static files from `fraenk-app/dist/` (path-traversal protected via `safeJoin`). |
 | `POST /api/action` | JSON body, ≤ 1 MB. `ping` and `save-item` are implemented: the client (`HttpContentPersistence`) POSTs `{ action, pageId, content }`; the server validates `pageId`, requires the page file to exist, and atomically rewrites `<pageId>.json` in the content directory. |
-| `POST /api/upload?name=…` | Raw bytes, ≤ 10 MB → `./uploads/`; refuses to overwrite existing files (`EEXIST` → 409). |
+| `POST /api/upload?name=…&title=…&alt=…&description=…&keywords=a,b` | Raw bytes, ≤ 10 MB → `<content dir>/uploads/YYYY/MM/` (UTC month) plus sidecar `<stem>.json`. Name is sanitised, only allow-listed extensions (no content check; the user is trusted), never overwrites (file or sidecar exists → 409), bad name/type → 400. |
 
 Built-in hardening: request-body size limits, path checks, no-overwrite uploads. The server binds `0.0.0.0` — do not expose it beyond trusted networks.
 
@@ -133,7 +133,7 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 - **Panels**: no moving of nodes between cells other than indent/outdent, no per-row ratios, no content types besides text/section/panel yet (images, video planned). Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - **Multi-page**: folder structures, routing, menus, per-page content — planned; interfaces and mechanisms are not designed yet.
-- **Assets**: selecting existing assets only; upload, sidecar editing, deleting/renaming and video/document nodes are not implemented yet. SVG must only ever be rendered via `<img>`, never inline.
+- **Assets**: selecting and uploading images (≤ 10 MB; larger videos/PDFs must be placed manually) works; sidecar editing afterwards, deleting/renaming and video/document nodes are not implemented yet. SVG must only ever be rendered via `<img>`, never inline.
 - **Node type** `list` has no component yet (not offered in the add picker). A newly added text node does not enter edit mode automatically.
 - Minor: the root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
 
@@ -145,3 +145,9 @@ Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 ## Things to note
 1.  server.js  binds  0.0.0.0  — documented as "don't expose beyond trusted networks".
+
+## To do
+
+- **Asset browser as modal**: choosing an image inside a small panel cell is cramped. Show `AssetBrowser` in a modal that covers the window (e.g. via a portal; focus handling, Escape to close).
+- **Styling options** (per node, stored in `props`, mobile-first): backgrounds of sections/containers, panels and text; text colour; vertical text position (top / centre / bottom); panel row height; more to be collected. Needs a design for how props map to CSS (e.g. a shared style editor and CSS variables) without hardcoding in components.
+- **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Asset } from '../interfaces/Asset.ts';
-import { assetFolders, assetUrl, defaultAlt, filterAssets } from './assetLogic.ts';
+import { acceptFor, assetFolders, assetUrl, defaultAlt, filterAssets, parseKeywords, uploadProblem } from './assetLogic.ts';
 
 const asset = (overrides: Partial<Asset>): Asset => ({
     path: 'uploads/2026/12/a.jpg', filename: 'a.jpg', kind: 'image', year: '2026', month: '12', ...overrides,
@@ -47,5 +47,29 @@ describe('defaultAlt', () => {
         expect(defaultAlt(asset({ description: 'D', title: 'T' }))).toBe('D');
         expect(defaultAlt(asset({ title: 'T' }))).toBe('T');
         expect(defaultAlt(asset({}))).toBe('');
+    });
+});
+
+describe('uploadProblem', () => {
+    it('accepts allowed types of the requested kind, ignoring case', () => {
+        expect(uploadProblem({ name: 'a.JPG', size: 10 }, 'image')).toBeNull();
+    });
+
+    it('rejects other kinds, unknown or missing extensions and oversized files', () => {
+        expect(uploadProblem({ name: 'a.pdf', size: 10 }, 'image')).not.toBeNull();
+        expect(uploadProblem({ name: 'a.exe', size: 10 }, 'image')).not.toBeNull();
+        expect(uploadProblem({ name: 'jpg', size: 10 }, 'image')).not.toBeNull();
+        expect(uploadProblem({ name: 'a.jpg', size: 10 * 1024 * 1024 + 1 }, 'image')).not.toBeNull();
+    });
+});
+
+describe('parseKeywords / acceptFor', () => {
+    it('splits, trims and drops empty keywords', () => {
+        expect(parseKeywords(' a, b ,,c ')).toEqual(['a', 'b', 'c']);
+        expect(parseKeywords('')).toEqual([]);
+    });
+
+    it('lists the extensions of a kind', () => {
+        expect(acceptFor('document')).toBe('.pdf');
     });
 });

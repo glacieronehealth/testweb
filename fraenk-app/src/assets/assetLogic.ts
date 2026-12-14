@@ -1,5 +1,35 @@
 import type { Asset, AssetKind } from '../interfaces/Asset.ts';
 
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+// Mirrors the allow-list of the server (assetStore.js), which is the authority; this only gives early feedback.
+const EXTENSIONS: Record<AssetKind, string[]> = {
+    image: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg'],
+    video: ['.mp4', '.mpeg'],
+    document: ['.pdf'],
+};
+
+const extensionOf = (filename: string) => filename.slice(filename.lastIndexOf('.')).toLowerCase();
+
+// Value for the `accept` attribute of a file input.
+export function acceptFor(kind: AssetKind): string {
+    return EXTENSIONS[kind].join(',');
+}
+
+// Why a file cannot be uploaded as `kind`, or null if it can.
+export function uploadProblem(file: { name: string; size: number }, kind: AssetKind): string | null {
+    if (!file.name.includes('.') || !EXTENSIONS[kind].includes(extensionOf(file.name))) {
+        return `Allowed file types: ${EXTENSIONS[kind].join(', ')}`;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) return 'The file is larger than 10 MB';
+    return null;
+}
+
+// "a, b ,,c" -> ["a", "b", "c"]
+export function parseKeywords(text: string): string[] {
+    return text.split(',').map((word) => word.trim()).filter(Boolean);
+}
+
 export interface AssetFilter {
     kind?: AssetKind;
     // Case-insensitive; every word must match the filename, title, description, alt text or a keyword.
