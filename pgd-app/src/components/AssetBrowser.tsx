@@ -6,7 +6,8 @@ import { assetFolders, assetUrl, filterAssets } from '../assets/assetLogic.ts';
 import type { Asset, AssetKind } from '../interfaces/Asset.ts';
 import AssetUpload from './AssetUpload.tsx';
 import Modal from './Modal.tsx';
-import { FileText, Film } from './icons.ts';
+import pdfPlaceholder from '../assets/pdf-placeholder.svg';
+import { Film } from './icons.ts';
 
 interface AssetBrowserProps {
     // Only assets of this kind are offered.
@@ -20,7 +21,9 @@ const ICON_SIZE = 40;
 // Neutral generic icons; images show themselves.
 const Thumbnail = ({ asset }: { asset: Asset }) => {
     if (asset.kind === 'image') return <img src={assetUrl(asset.path)} alt="" loading="lazy" />;
-    return asset.kind === 'video' ? <Film size={ICON_SIZE} /> : <FileText size={ICON_SIZE} />;
+    if (asset.kind === 'video') return <Film size={ICON_SIZE} />;
+    // Rendered via <img>, never inline (see DESIGN.md).
+    return <img className="assetBrowserDocument" src={pdfPlaceholder} alt="" />;
 };
 
 // Searchable, folder-filterable list of the asset library (dev mode only).

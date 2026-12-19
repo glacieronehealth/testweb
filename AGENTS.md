@@ -17,7 +17,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 ## Repository layout
 
 ```
-/work
+/                        ← repository root (actual name may depend on environment, e.g. inside Docker container)
 ├── AGENTS.md            ← this file
 ├── DESIGN.md            ← architecture and design decisions
 ├── TODO.md              ← current plan, backlog, known gaps
