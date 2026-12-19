@@ -33,7 +33,7 @@ describe('listAssets', () => {
   let dir;
 
   before(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'fraenk-assets-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-assets-'));
     const may = path.join(dir, 'uploads', '2026', '05');
     const dec = path.join(dir, 'uploads', '2026', '12');
     await fs.mkdir(may, { recursive: true });
@@ -99,7 +99,7 @@ describe('storeAsset', () => {
   const now = new Date('2026-03-05T12:00:00Z');
 
   before(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'fraenk-store-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-store-'));
   });
 
   after(async () => {

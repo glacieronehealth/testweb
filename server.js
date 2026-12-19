@@ -4,18 +4,18 @@ import path from 'node:path';
 import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './assetStore.js';
 
 const PORT = 8080;
-const PUBLIC_DIR = path.resolve('./fraenk-app/dist');
+const PUBLIC_DIR = path.resolve('./pgd-app/dist');
 const MODE_FILE = '/app-mode.json';
 
 // Target directory for saved page JSON files.
-//   (default) / --dev        -> fraenk-app/dist
-//   --component-dev          -> fraenk-app/public
+//   (default) / --dev        -> pgd-app/dist
+//   --component-dev          -> pgd-app/public
 //   --component-dev=<dir>    -> <dir>
 function resolveContentDir(args) {
   const flag = args.find((a) => a === '--dev' || a === '--component-dev' || a.startsWith('--component-dev='));
   if (!flag || flag === '--dev') return PUBLIC_DIR;
   const dir = flag.slice('--component-dev='.length);
-  return path.resolve(dir || './fraenk-app/public');
+  return path.resolve(dir || './pgd-app/public');
 }
 const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
 const PAGE_ID_REGEX = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;

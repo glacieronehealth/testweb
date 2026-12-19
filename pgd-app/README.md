@@ -26,7 +26,7 @@ You may want to set the `APP_MODE` environment variable to `dev` to see the comp
     yarn build           # output → `dist/`
 
 ## 3. Content editing
-After building, start the content-editing server. It lives in the repository root (one level above `fraenk-app/`) and **must be started from there**, because it resolves `./fraenk-app/dist` and `./uploads` relative to the current directory:
+After building, start the content-editing server. It lives in the repository root (one level above `pgd-app/`) and **must be started from there**, because it resolves `./pgd-app/dist` and `./uploads` relative to the current directory:
 
     cd ..               # repository root
     node server.js      # listens on port 8080

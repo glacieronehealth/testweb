@@ -12,7 +12,7 @@ export class ContentStore {
   error: string | null = null;
   saveError: string | null = null;
   saving = false;
-  pageId = 'fraenk';
+  pageId = 'pgd';
   // Bumped on restore so editors re-initialise from the restored content.
   revision = 0;
   // Last loaded or saved state; cancel reverts to it.

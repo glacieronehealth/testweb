@@ -14,7 +14,7 @@
             "id": "fdd1dab5-12ff-4fcd-bb03-0217075daa75",
             "type": "text",
             "props": {
-                "value": "<h1 style=\"text-align: left;\">Hallo Fraenk!</h1><p style=\"text-align: left;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquid ex ea commodi consequat. Quis aute iure reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint obcaecat cupiditat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
+                "value": "<h1 style=\"text-align: left;\">Hello Static Page Doctor!</h1><p style=\"text-align: left;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquid ex ea commodi consequat. Quis aute iure reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint obcaecat cupiditat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
             }
         },
         {
@@ -55,8 +55,8 @@
                             "id": "ede67926-876c-418d-8ae5-dedf3adbba45",
                             "type": "image",
                             "props": {
-                                "src": "uploads/2026/12/fraenk.jpg",
-                                "alt": "A sheet of paper and a pen",
+                                "src": "uploads/2026/12/blackboard.jpg",
+                                "alt": "A blackboard with some words on it",
                                 "caption": "Image caption"
                             }
                         }

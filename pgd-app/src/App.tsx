@@ -8,7 +8,7 @@ import Page from './components/Page.tsx'
 
 function App() {
     useEffect(() => {
-        void rootStore.contentStore.loadJson("/fraenk.json");
+        void rootStore.contentStore.loadJson("/pgd.json");
         void rootStore.modeStore.loadJson("/app-mode.json");
     }, []);
 
