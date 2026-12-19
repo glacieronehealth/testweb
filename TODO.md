@@ -7,9 +7,9 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 ## Current plan (cleanup before new features)
 
 1. [x] **Docs split**: `DESIGN.md` (architecture) and `TODO.md` (open work); `AGENTS.md` keeps only rules.
-2. [ ] **Control icon background**: semi-transparent white background (CSS variable, e.g. `--control-bg`, ~`rgba(255,255,255,.75)`), radius, thin border/shadow, min 40px touch size, visible focus ring. Single place: `controls.scss` / `ControlButton` (covers AddNode, edit, save, cancel, move, delete).
-3. [ ] **Footer in normal flow**: remove `position: fixed` in `Footer.scss` and compensating padding; `Page` becomes a flex column with `min-height: 100dvh`. Fixes the hidden '+' (`AddNode`) of long pages.
-4. [ ] **Favicon and title**: user provides `pgd-app/public/favicon.svg` (replaces the Vite default); use a relative `href` in `index.html` (subpath hosting, e.g. GitHub Pages); set a real `<title>` (currently `pgd-app`); optional `favicon.ico` / `apple-touch-icon.png`. Remove unused Vite leftovers (`src/assets/vite.svg`, `react.svg`, `hero.png`) if unreferenced.
+2. [x] **Control icon background**: `--control-bg` / `--control-bg-hover` in `index.css`, applied in `controls.scss` (border, shadow, 36px touch size, focus ring) and `AddNode.scss`. Pending: visual check in the browser.
+3. [x] **Footer in normal flow**: `position: fixed` removed from `Footer.scss`; `App` uses `.app` / `.appMain` flex layout inside the existing `#root` flex column. Pending: visual check with a long page (the '+' of `AddNode` must be reachable).
+4. [x] **Favicon and title**: `public/favicon.svg`, title, relative favicon `href`, package name `pgd-app`, Vite leftovers removed. `public/favicon-bolt.svg` is an alternative icon (kept on purpose, currently unreferenced). Optional, later: `apple-touch-icon.png` (180×180 PNG) and `favicon.ico`.
 5. [ ] **Modal editing** (design: see "Planned: modal editing" in DESIGN.md):
    - [ ] Shared `Modal` component (portal, focus trap, Escape = Cancel, scroll lock, modal stack, full screen on mobile).
    - [ ] Text editor (`TextEditing`) in the modal — decided: immediately.
@@ -17,9 +17,13 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
    - [ ] Decide for panel editing (inline vs. modal with visible live preview).
    - [ ] Dirty-state handling for backdrop click.
    - [ ] Unit tests for the pure logic (e.g. modal stack); keep editors lazy-loaded.
-6. [ ] **PDF placeholder in the asset browser**: user provides `pgd-app/src/assets/pdf-placeholder.svg` (generic, no trademarked artwork, `viewBox`, no fixed size); show it for the `document` kind in `AssetBrowser` (render via `<img>`).
+6. [ ] **PDF placeholder in the asset browser**: `pgd-app/src/assets/pdf-placeholder.svg` exists (generic, no trademarked artwork); show it for the `document` kind in `AssetBrowser` (import as bundled asset, render via `<img>`).
 
 ## Backlog
+
+- **Licensing**: the repository is Apache-2.0 (`LICENSE`). Add SPDX identifiers (`SPDX-License-Identifier: Apache-2.0`) or the traditional boilerplate headers to all source files; consider a `NOTICE` file and a license check in lint.
+- **AGENTS.md repository root name**: the layout block uses the container path `/work`; decide on a neutral name (host folder name may change).
+- **Trademark search results** (`Markenrecherche.txt.asc`, encrypted): decide where to keep them outside the public repository.
 
 - **Styling options** (per node, stored in `props`, mobile-first): backgrounds of sections/containers, panels and text; text colour; vertical text position (top / centre / bottom); panel row height; more to be collected. Needs a design for how props map to CSS (e.g. a shared style editor and CSS variables) without hardcoding in components.
 - **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).

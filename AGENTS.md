@@ -19,6 +19,10 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 ```
 /work
 ├── AGENTS.md            ← this file
+├── DESIGN.md            ← architecture and design decisions
+├── TODO.md              ← current plan, backlog, known gaps
+├── README.md            ← project description (public)
+├── LICENSE              ← Apache License 2.0
 ├── server.js            ← content-editing server (plain Node, no deps) — see below
 ├── assetStore.js        ← asset library scan used by server.js (tests: `node --test assetStore.test.js`, run in the container)
 ├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)

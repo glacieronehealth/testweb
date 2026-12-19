@@ -45,7 +45,7 @@ Editors (text, image, asset browser, later further controls) are shown in a moda
 - **Responsive / mobile-first is a hard requirement.** Write CSS for narrow screens first and add `min-width` media queries for larger ones. Panels stack their cells in one column below 640px (`$panel-breakpoint` in `Panel.scss`) and use the ratios above that. Every new component must be usable on a phone (no fixed widths, touch-sized controls).
 - Icons: import from `src/components/icons.ts` only — that single re-export point keeps the icon library swappable.
 - Control buttons (`controls.scss`, `ControlButton`) share one style; they get a semi-transparent white background via a CSS variable so they stay visible on any backdrop.
-- The footer is part of the normal page flow (not fixed/sticky); `Page` is a flex column with min-height 100dvh so short pages still keep it at the bottom.
+- The footer is part of the normal page flow (not fixed/sticky). `#root` is a flex column with `min-height: 100svh`; `App` wraps Header, `<main class="appMain">` (flex: 1) and Footer, so short pages still keep the footer at the bottom and long pages push it down.
 
 ## server.js (content-editing server)
 
