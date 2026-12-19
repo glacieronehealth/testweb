@@ -8,7 +8,6 @@ import type { MoveKind, NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 // Panel cells exist only inside panels and a panel contains nothing but cells.
 const CHILD_RULES: Partial<Record<NodeType, (child: NodeType) => boolean>> = {
     section: (child) => child !== 'cell',
-    list: (child) => child !== 'cell',
     cell: (child) => child !== 'cell',
     panel: (child) => child === 'cell',
 };

@@ -6,7 +6,7 @@ Guidance for AI agents (and humans) working in this repository. Read this first.
 
 **Static Page Doctor** is a browser-based editor (CMS) for **static websites**.
 
-- **Content lives in JSON files.** All page content (text blocks, later: images, lists, tables, …) is data, never hardcoded in components.
+- **Content lives in JSON files.** All page content (text blocks, images, tables, …) is data, never hardcoded in components.
 - **React renders the content.** Vite builds the static site; the React app loads the JSON and renders it in the browser.
 - **Editor and site are the same codebase.** In dev mode the components show editing controls; in production they render as a plain static site with no server-side runtime — a deliberately small attack surface.
 
