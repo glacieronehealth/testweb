@@ -8,7 +8,7 @@ import PanelGrid from './PanelGrid.tsx';
 const PanelEditing = lazy(() => import('./PanelEditing.tsx'));
 
 const Panel = observer(({ node }: NodeComponentProps) => (
-    <NodeFrame node={node} container editor={<PanelEditing node={node} />}>
+    <NodeFrame node={node} container presentation="inline" editor={<PanelEditing node={node} />}>
         <PanelGrid node={node} />
     </NodeFrame>
 ));

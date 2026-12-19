@@ -1,0 +1,66 @@
+// Prevents the page behind an open modal from scrolling.
+body.modalOpen {
+  overflow: hidden;
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+// Mobile first: full screen; centred dialog from the panel breakpoint upwards.
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  background: #fff;
+  color: #444;
+  text-align: left;
+  outline: none;
+}
+
+.modalHeader {
+  padding: 10px 12px;
+  border-bottom: 1px solid #ccc;
+  background: #eee;
+  font-weight: bold;
+}
+
+.modalBody {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.modalFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid #ccc;
+  background: #eee;
+}
+
+@media (min-width: 640px) {
+  .modalBackdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .modal {
+    max-width: 760px;
+    max-height: 90vh;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+}

@@ -25,14 +25,14 @@ Architecture and design decisions. Rules for contributors/agents are in [AGENTS.
 - `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for fixed nodes; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
 - The TipTap rich-text editor (`TextEditing.tsx`) is **lazy-loaded** (`React.lazy`) so it is code-split out of the production bundle.
 
-### Planned: modal editing
-Editors (text, image, asset browser, later further controls) are shown in a modal above the page instead of in place; the modal is removed when the edit ends (save or cancel).
-- One shared `Modal` component, rendered through a portal: `role="dialog"`, `aria-modal`, focus trap, focus returns to the opener, body scroll lock.
-- Escape = Cancel (runs the normal cancel path of the edit lifecycle, not just hiding). Backdrop click does not discard silently (ignored, or confirm when dirty).
-- Nested use (image editor → asset browser) is handled by a modal stack: Escape closes only the topmost.
-- Mobile first: full screen below 640px, centred max-width dialog above.
-- Mounted only while editing, editor content stays lazy-loaded, so production never loads it.
-- State stays in `EditorStore` (the modal only consumes it). The `editor` element passed to `NodeFrame` is rendered in the modal. Panel editing keeps its live preview, so it needs a decision (stay inline or modal with visible preview) when implementing.
+### Modal editing
+Editors (text, image, asset browser) are shown in a modal above the page instead of in place; the modal is removed when the edit ends (save or cancel).
+- `Modal.tsx`: one shared component rendered through a portal: `role="dialog"`, `aria-modal`, focus trap, focus returns to the opener, body scroll lock (`body.modalOpen`). Header, scrolling body, optional footer; full screen below 640px, centred max-width dialog above.
+- `modalStack.ts` (pure, unit-tested) tracks open modals; only the topmost reacts to Escape/Tab, so nested modals (image editor → `AssetBrowser` → upload) close one by one.
+- `NodeFrame` renders the node's `editor` in a `Modal` (default `presentation="modal"`) with Save/Cancel in the footer; the node content stays visible behind it and follows the edits live. Escape = Cancel (ignored while saving). Backdrop clicks do nothing, so edits are never lost by accident.
+- `AssetBrowser` wraps itself in a `Modal`; Escape in its upload view returns to the list.
+- Panels use `presentation="inline"`: their live preview of the layout must stay visible in the page.
+- Mounted only while editing; editors stay lazy-loaded, so production never loads them. State stays in `EditorStore` (the modal only consumes it).
 
 ## Assets & images
 - Assets live in `<content dir>/uploads/<YYYY>/<MM>/<file>` (identical in `public/` and `dist/`; Vite copies `public/` to `dist/`). Allowed types (allow-list in `assetStore.js`): jpg, jpeg, png, webp, gif, avif, svg (images), mp4, mpeg (video), pdf (document).

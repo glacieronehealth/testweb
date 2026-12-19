@@ -5,6 +5,7 @@ import { useStores } from '../stores/StoreContext.ts';
 import { assetFolders, assetUrl, filterAssets } from '../assets/assetLogic.ts';
 import type { Asset, AssetKind } from '../interfaces/Asset.ts';
 import AssetUpload from './AssetUpload.tsx';
+import Modal from './Modal.tsx';
 import { FileText, Film } from './icons.ts';
 
 interface AssetBrowserProps {
@@ -39,14 +40,17 @@ const AssetBrowser = observer(({ kind, onSelect, onClose }: AssetBrowserProps) =
 
     if (uploading) {
         return (
-            <div className="assetBrowser" role="dialog" aria-label="Upload">
-                <AssetUpload kind={kind} onUploaded={onSelect} onCancel={() => { setUploading(false); }} />
-            </div>
+            <Modal title="Upload" onClose={() => { setUploading(false); }}>
+                <div className="assetBrowser">
+                    <AssetUpload kind={kind} onUploaded={onSelect} onCancel={() => { setUploading(false); }} />
+                </div>
+            </Modal>
         );
     }
 
     return (
-        <div className="assetBrowser" role="dialog" aria-label="Choose from the library">
+        <Modal title="Choose from the library" onClose={onClose}>
+        <div className="assetBrowser">
             <div className="assetBrowserBar">
                 <input
                     type="search"
@@ -80,6 +84,7 @@ const AssetBrowser = observer(({ kind, onSelect, onClose }: AssetBrowserProps) =
                 ))}
             </ul>
         </div>
+        </Modal>
     );
 });
 

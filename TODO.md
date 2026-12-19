@@ -10,13 +10,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 2. [x] **Control icon background**: `--control-bg` / `--control-bg-hover` in `index.css`, applied in `controls.scss` (border, shadow, 36px touch size, focus ring) and `AddNode.scss`. Pending: visual check in the browser.
 3. [x] **Footer in normal flow**: `position: fixed` removed from `Footer.scss`; `App` uses `.app` / `.appMain` flex layout inside the existing `#root` flex column. Pending: visual check with a long page (the '+' of `AddNode` must be reachable).
 4. [x] **Favicon and title**: `public/favicon.svg`, title, relative favicon `href`, package name `pgd-app`, Vite leftovers removed. `public/favicon-bolt.svg` is an alternative icon (kept on purpose, currently unreferenced). Optional, later: `apple-touch-icon.png` (180×180 PNG) and `favicon.ico`.
-5. [ ] **Modal editing** (design: see "Planned: modal editing" in DESIGN.md):
-   - [ ] Shared `Modal` component (portal, focus trap, Escape = Cancel, scroll lock, modal stack, full screen on mobile).
-   - [ ] Text editor (`TextEditing`) in the modal — decided: immediately.
-   - [ ] Image editor and `AssetBrowser` in the modal (nested: browser on top of the image editor).
-   - [ ] Decide for panel editing (inline vs. modal with visible live preview).
-   - [ ] Dirty-state handling for backdrop click.
-   - [ ] Unit tests for the pure logic (e.g. modal stack); keep editors lazy-loaded.
+5. [x] **Modal editing** (see "Modal editing" in DESIGN.md): `Modal` + `modalStack` (tested), text and image editors and `AssetBrowser` in modals, panel editing stays inline (live preview), backdrop clicks are ignored instead of dirty-state handling. Pending: manual check in the browser (focus trap, Escape, nested browser, phone layout, TipTap menu inside the modal).
 6. [ ] **PDF placeholder in the asset browser**: `pgd-app/src/assets/pdf-placeholder.svg` exists (generic, no trademarked artwork); show it for the `document` kind in `AssetBrowser` (import as bundled asset, render via `<img>`).
 
 ## Backlog
