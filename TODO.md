@@ -13,7 +13,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 5. [x] **Modal editing** (see "Modal editing" in DESIGN.md): `Modal` + `modalStack` (tested), text and image editors and `AssetBrowser` in modals, panel editing stays inline (live preview), backdrop clicks are ignored instead of dirty-state handling. Pending: manual check in the browser (focus trap, Escape, nested browser, phone layout, TipTap menu inside the modal).
 6. [x] **PDF placeholder in the asset browser**: `AssetBrowser` shows `src/assets/pdf-placeholder.svg` (via `<img>`) as thumbnail of `document` assets. Not reachable in the UI yet: it needs the PDF / document node (backlog).
 
-## Next: multi-page (design agreed, see "Pages, ids and routing (planned)" in DESIGN.md)
+## Next: multi-page (design agreed, see "Pages, ids and routing" in DESIGN.md)
 
 Decided priority: multi-page before the PDF/document node, because it changes the central interfaces (`ContentStore`, `ContentPersistence`, server API, routing); everything built before it would otherwise have to be adapted. The PDF/document node is independent and can be done in a small slice at any time (asset reference checks for delete/rename depend on multi-page).
 
@@ -25,13 +25,12 @@ Decided priority: multi-page before the PDF/document node, because it changes th
 - **Page-level props** in the root node (title, description, `headerId`, `footerId`): exact names and validation.
 - **Reserved prefix**: whether the router should refuse `site/…` as a navigable page (header/footer documents are normal documents).
 - **Pre-rendering / `sitemap.xml`**: optional later build step (CI preferred over `server.js`); not needed for the first version.
-- **Router abstraction**: interface (`href(pageId)`, current pageId, navigate) so that real paths or pre-rendering can replace query routing later.
-- **Shared id validation**: `server.js` (plain JS) and the client (TS) need the same rules; keep one documented rule set and test both against the same cases.
+- **Router abstraction**: resolved for now (`pages/pageLocation.ts`); a client-side `navigate` (pushState, Back/Forward, unsaved-edit guard) is an optional later addition.
 
 **Rough steps**
 1. [x] Base-path cleanup: Vite `base: './'`, relative fetch URLs (`main.json`, `app-mode.json`, `api/*`), `pgd.json` renamed to `main.json`, `ContentStore.loadPage(pageId)` replaces `loadJson(url)` (default page id `main`). Pending: manual check with `yarn dev` and via `server.js`.
-2. Page id rules (pure module + tests, mirrored in `server.js`); `PageRepository`/loader contract (a missing page, an HTML fallback with status 200 or invalid JSON → 404 page).
-3. Site config (`pgd.json`) loading with built-in defaults; `SiteStore` (config, current pageId from the router); query router; `EditorStore` deselects and guards unsaved edits on navigation.
+2. [x] Page id rules (`src/pages/pageId.ts`, `server/pageId.js`, shared test cases) and the `PageRepository` contract with `HttpPageRepository`; server modules moved to `server/` (see DESIGN.md). Still open: the 404 page UI (step 9).
+3. [x] Site config (`pgd.json`, `home` only), `SiteStore`, query routing without `navigate` (plain links), built-in 404 document; see DESIGN.md. Pending: manual check in the browser (`?page=nope`, `?page=` and the plain URL). Further config fields follow with steps 4 and 9.
 4. Header and footer as documents (`site/default_header`, `site/default_footer`, overridable per page by `headerId`/`footerId`), replacing the hardcoded components; built-in fallback if missing.
 5. `menu` node type (registry + `NODE_TYPES`, tests for the pure parts).
 6. Server actions next to `save-item`: `create-page`, `rename-page`, `delete-page` (after a reference check), dev-only folder listing (like `/api/assets`) for the page picker and consistency checks; same hardening (validated ids, atomic writes, no overwrite on create), with tests.

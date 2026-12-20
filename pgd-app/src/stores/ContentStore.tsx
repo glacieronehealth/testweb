@@ -1,7 +1,10 @@
 import { makeAutoObservable, runInAction, toJS } from 'mobx';
 import type { MoveKind, NodeType, TreeNode } from "../interfaces/TreeNode.ts";
 import type { ContentPersistence } from "../interfaces/ContentPersistence.ts";
+import { PageNotFoundError } from "../interfaces/PageRepository.ts";
+import type { PageRepository } from "../interfaces/PageRepository.ts";
 import { HttpContentPersistence } from "../adapters/HttpContentPersistence.ts";
+import { HttpPageRepository } from "../adapters/HttpPageRepository.ts";
 import { createNode } from "../tree/createNode.ts";
 import { applyPanelLayout } from "../tree/panelLayout.ts";
 import { canMove, findNode, insertChild, isFixed, move, removeNode } from "../tree/treeOperations.ts";
@@ -10,6 +13,8 @@ export class ContentStore {
   root: TreeNode | null = null;
   loading = false;
   error: string | null = null;
+  // True if the requested page does not exist (as opposed to other load errors).
+  notFound = false;
   saveError: string | null = null;
   saving = false;
   pageId = 'main';
@@ -19,12 +24,18 @@ export class ContentStore {
   private snapshot: TreeNode | null = null;
 
   private readonly persistence: ContentPersistence;
+  private readonly pages: PageRepository;
 
-  constructor(persistence: ContentPersistence = new HttpContentPersistence()) {
+  constructor(
+    persistence: ContentPersistence = new HttpContentPersistence(),
+    pages: PageRepository = new HttpPageRepository(),
+  ) {
     this.persistence = persistence;
-    makeAutoObservable<ContentStore, 'snapshot' | 'persistence'>(this, {
+    this.pages = pages;
+    makeAutoObservable<ContentStore, 'snapshot' | 'persistence' | 'pages'>(this, {
       snapshot: false,
       persistence: false,
+      pages: false,
     });
   }
 
@@ -95,23 +106,24 @@ export class ContentStore {
     this.revision++;
   }
 
-  // The page file is `<pageId>.json`, relative to the folder index.html is served from.
+  // The page is loaded through the PageRepository; a missing page sets `notFound`.
   async loadPage(pageId: string) {
     this.loading = true;
     this.error = null;
+    this.notFound = false;
+    // Set up front so that the 404 document knows which page was asked for.
+    this.pageId = pageId;
     try {
-      const res = await fetch(`${pageId}.json`);
-      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
-      const data = (await res.json()) as TreeNode;
+      const data = await this.pages.loadPage(pageId);
       runInAction(() => {
         this.root = data;
         this.snapshot = structuredClone(data);
-        this.pageId = pageId;
         this.loading = false;
       });
     } catch (err) {
       runInAction(() => {
         this.error = err instanceof Error ? err.message : 'Load error';
+        this.notFound = err instanceof PageNotFoundError;
         this.loading = false;
       });
     }

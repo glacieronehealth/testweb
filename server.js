@@ -1,7 +1,8 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './assetStore.js';
+import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js';
+import { isValidPageId } from './server/pageId.js';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./pgd-app/dist');
@@ -18,7 +19,6 @@ function resolveContentDir(args) {
   return path.resolve(dir || './pgd-app/public');
 }
 const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
-const PAGE_ID_REGEX = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -70,10 +70,10 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-// Overwrites an existing page file; pageId is a logical name, never a path.
+// Overwrites an existing page file; pageId is a validated relative path without extension.
 async function savePage(res, payload) {
   const { pageId, content } = payload;
-  if (typeof pageId !== 'string' || !PAGE_ID_REGEX.test(pageId)) {
+  if (!isValidPageId(pageId)) {
     return sendJson(res, 400, { error: 'Invalid pageId' });
   }
   if (!content || typeof content !== 'object' || typeof content.id !== 'string' || typeof content.type !== 'string') {

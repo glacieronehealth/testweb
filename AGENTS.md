@@ -23,21 +23,24 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 ├── TODO.md              ← current plan, backlog, known gaps
 ├── README.md            ← project description (public)
 ├── LICENSE              ← Apache License 2.0
-├── server.js            ← content-editing server (plain Node, no deps) — see below
-├── assetStore.js        ← asset library scan used by server.js (tests: `node --test assetStore.test.js`, run in the container)
+├── server.js            ← content-editing server entry point (plain Node, no deps) — see below
+├── server/              ← modules of server.js (assetStore.js, pageId.js) with their tests: `node --test server/` (run in the container)
+├── shared/              ← data shared by tests of server and app (pageIdCases.json); no shared code, see DESIGN.md
 ├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)
 ├── Dockerfile           ← Dockerfile for the node:24 container
 │
 └── pgd-app/             ← the Vite + React + TypeScript app (yarn)
     ├── public/
-    │   ├── main.json       ← the content file (single page for now; later the start page, `pgd.json` becomes the site config)
+    │   ├── main.json       ← the start page (content file)
+    │   ├── pgd.json        ← site config (`home`)
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
-        ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, EditorAdapter)
+        ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, PageRepository, SiteConfig/SiteRepository, EditorAdapter)
         ├── hooks/         ← shared React hooks (useNodeActions)
         ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests
-        └── stores/        ← MobX state (RootStore → ContentStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
+        ├── pages/         ← pure page logic (pageId rules, site config parsing, query routing) + unit tests
+        └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
 ```
 
 ## Commands (yarn)
@@ -68,7 +71,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ## Documentation map
 
 - **[DESIGN.md](DESIGN.md)** — architecture: data model, rendering, MobX stores, editing UI, assets, styling, `server.js`, security notes. Read it before changing structure; update it when behaviour changes.
-- **Planned multi-page design** (pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing (planned)" in DESIGN.md. Until implemented, the app still loads the single page `public/main.json`.
+- **Multi-page design** (partly implemented; pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md. Today the site still has one page, `public/main.json`.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
 Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through `ContentStore`; new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).

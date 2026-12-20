@@ -8,7 +8,7 @@ import Page from './components/Page.tsx'
 
 function App() {
     useEffect(() => {
-        void rootStore.contentStore.loadPage("main");
+        void rootStore.start(window.location.search);
         void rootStore.modeStore.loadJson("app-mode.json");
     }, []);
 

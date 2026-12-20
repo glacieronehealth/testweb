@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentPersistence } from '../interfaces/ContentPersistence.ts';
+import { PageNotFoundError } from '../interfaces/PageRepository.ts';
 import type { TreeNode } from '../interfaces/TreeNode.ts';
 import { ContentStore } from './ContentStore.tsx';
 
@@ -87,5 +88,33 @@ describe('ContentStore.updateNodeProps', () => {
         const store = storeWith(workingPersistence([]));
         store.updateNodeProps('a', { value: 'x' });
         expect(store.root?.children?.[0].props).toEqual({ value: 'x' });
+    });
+});
+
+describe('ContentStore page loading', () => {
+    it('loads a page through the repository and remembers its id', async () => {
+        const store = new ContentStore(workingPersistence([]), { loadPage: () => Promise.resolve(sampleRoot()) });
+
+        await store.loadPage('about');
+
+        expect(store.root?.id).toBe('root');
+        expect(store.pageId).toBe('about');
+        expect(store.error).toBeNull();
+        expect(store.notFound).toBe(false);
+    });
+
+    it('flags a missing page as not found, other failures as plain errors', async () => {
+        const missing = new ContentStore(workingPersistence([]), {
+            loadPage: (pageId) => Promise.reject(new PageNotFoundError(pageId)),
+        });
+        await missing.loadPage('nope');
+        expect(missing.notFound).toBe(true);
+        expect(missing.pageId).toBe('nope');
+        expect(missing.root).toBeNull();
+
+        const broken = new ContentStore(workingPersistence([]), { loadPage: () => Promise.reject(new Error('HTTP 500')) });
+        await broken.loadPage('main');
+        expect(broken.notFound).toBe(false);
+        expect(broken.error).toBe('HTTP 500');
     });
 });

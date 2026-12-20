@@ -2,6 +2,7 @@ import "./Page.scss"
 import { useStores } from '../stores/StoreContext.ts';
 import { observer } from 'mobx-react-lite';
 import NodeRenderer from './NodeRenderer.tsx';
+import NotFound from './NotFound.tsx';
 
 const Page = observer(() => {
 
@@ -9,6 +10,10 @@ const Page = observer(() => {
 
     if (contentStore.loading) {
         return <div className="pageBody">Loading…</div>;
+    }
+
+    if (contentStore.notFound) {
+        return <NotFound />;
     }
 
     if (contentStore.error) {
