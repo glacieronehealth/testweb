@@ -41,7 +41,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
         ├── hooks/         ← shared React hooks (useNodeActions)
         ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests
         ├── pages/         ← pure page logic (pageId rules, site config parsing, query routing) + unit tests
-        └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, EditorStore, ModeStore, FormattingStore; useStores() / useContentStore() in StoreContext.ts)
+        └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, PageAdminStore, EditorStore, ModeStore, FormattingStore; useStores() / useContentStore() in StoreContext.ts)
 ```
 
 ## Commands (yarn)

@@ -1,7 +1,8 @@
 import './MenuEditing.scss';
 import type { ChangeEvent } from 'react';
+import { useEffect, useId } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useContentStore } from '../stores/StoreContext.ts';
+import { useContentStore, useStores } from '../stores/StoreContext.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import { addItem, countItems, moveItem, parseMenuItems, removeItem, setGroup, updateItem } from '../menu/menuItems.ts';
 import type { MenuItem, MenuPath } from '../menu/menuItems.ts';
@@ -16,8 +17,16 @@ function rawItems(value: unknown): MenuItem[] {
 // Edits the menu items as a tree. Changes are saved or cancelled with the edit.
 const MenuEditing = observer(({ node }: NodeComponentProps) => {
     const contentStore = useContentStore();
+    const { pageAdminStore } = useStores();
+    const listId = useId();
+
+    useEffect(() => {
+        if (!pageAdminStore.loaded) void pageAdminStore.load();
+    }, [pageAdminStore]);
     const items = rawItems(node.props?.items);
     const unusable = countItems(items) - countItems(parseMenuItems(items));
+
+    const missing = (target: string) => pageAdminStore.loaded && isValidPageId(target) && !pageAdminStore.exists(target);
 
     const apply = (next: MenuItem[]) => { contentStore.updateNodeProps(node.id, { items: next }); };
 
@@ -45,7 +54,10 @@ const MenuEditing = observer(({ node }: NodeComponentProps) => {
                                     type="text"
                                     aria-label="Target page id"
                                     placeholder="page id, e.g. main"
+                                    list={listId}
                                     aria-invalid={!isValidPageId(target)}
+                                    title={missing(target) ? 'No page with this id exists (yet)' : undefined}
+                                    className={missing(target) ? 'menuEditingMissing' : undefined}
                                     value={target}
                                     onChange={(event: ChangeEvent<HTMLInputElement>) => { change({ target: event.target.value }); }}
                                 />
@@ -92,6 +104,9 @@ const MenuEditing = observer(({ node }: NodeComponentProps) => {
 
     return (
         <div className="menuEditing">
+            <datalist id={listId}>
+                {pageAdminStore.pages.map((id) => <option key={id} value={id} />)}
+            </datalist>
             {renderList(items, [])}
             <button type="button" className="menuEditingAdd" onClick={() => { apply(addItem(items, [])); }}>
                 <Plus size={14} /> Add item

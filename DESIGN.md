@@ -34,6 +34,7 @@ Agreed design for multi-page; **partly implemented** (pages, ids, site config, q
 - `EditorStore` — UI state: which node is selected / in edit mode (exactly one at a time).
 - `ModeStore` — the render mode (`production` / `dev`).
 - `SiteStore` — the site config (`pgd.json`) and the URL ↔ pageId mapping (`pageIdFor(search)`, `href(pageId)`). `RootStore.start(search)` orchestrates start-up (site config, then page).
+- `PageAdminStore` — page list and management actions (create, rename, delete, references) through the `PageAdminRepository` contract (`HttpPageAdminRepository`); dev mode only, loaded on demand. Tested with a fake repository.
 
 ## Editing UI
 - `NodeFrame` (generic wrapper; `container` marks grouping nodes) + `NodeControls` (move up/down/outdent/indent, edit/save/cancel, delete; edit only if the node has an editor; moves and delete not for fixed nodes; moves are disabled while any node is being edited) are shared by all node components; the edit lifecycle lives in `useNodeActions(node)` (contract: `NodeActions`). A node component passes an optional `editor` element to `NodeFrame`, shown in place of the content while editing.
@@ -47,6 +48,8 @@ Editors (text, image, asset browser) are shown in a modal above the page instead
 - `AssetBrowser` wraps itself in a `Modal`; Escape in its upload view returns to the list.
 - Panels use `presentation="inline"`: their live preview of the layout must stay visible in the page.
 - Mounted only while editing; editors stay lazy-loaded, so production never loads them. State stays in `EditorStore` (the modal only consumes it).
+
+- **Page management UI** (dev mode only, all lazy-loaded): `DevBar` (above the header, absent in production) opens `PageManager` (modal): searchable flat list (`filterPages`, at most 200 rows rendered, the search narrows the rest), create form with live id validation (the new page is an empty `section`; no templates, no automatic menu entry), rename/move and delete per row; pages the site config uses are badged and cannot be deleted. `PageActionDialog` first fetches the references and lists them (`describeReference`), then renames or deletes on confirmation; afterwards the browser navigates (reload) so the page shows the rewritten references. `MenuEditing` offers page ids via a `datalist` and marks targets that do not exist. The reference check reads every page document per request, which is fine for thousands of small files since it only runs on rename/delete; an index cache is the optimisation if it ever matters.
 
 ## Assets & images
 - Assets live in `<content dir>/uploads/<YYYY>/<MM>/<file>` (identical in `public/` and `dist/`; Vite copies `public/` to `dist/`). Allowed types (allow-list in `server/assetStore.js`): jpg, jpeg, png, webp, gif, avif, svg (images), mp4, mpeg (video), pdf (document).

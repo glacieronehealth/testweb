@@ -1,0 +1,31 @@
+.devBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+  background-color: #333;
+  color: #eee;
+  font-size: 13px;
+}
+
+.devBarButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #888;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #555;
+  }
+}
+
+.devBarPage {
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+}

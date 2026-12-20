@@ -1,0 +1,106 @@
+.pageManager {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #444;
+
+  p {
+    margin: 0;
+  }
+
+  input {
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: #c00;
+  }
+
+  button {
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid #999;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+.pageManagerBar {
+  display: flex;
+  gap: 6px;
+
+  input {
+    flex: 1;
+  }
+}
+
+.pageManagerField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pageManagerHint {
+  color: #666;
+}
+
+.pageManagerError {
+  color: #c00;
+}
+
+.pageManagerList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Mobile first: the actions wrap below the id.
+.pageManagerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.pageManagerId {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+
+.pageManagerRole {
+  flex: 1;
+  color: #666;
+  font-style: italic;
+}
+
+.pageManagerActions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+
+  button {
+    min-width: 36px;
+    padding: 4px;
+  }
+}
+
+@media (min-width: 640px) {
+  .pageManagerId {
+    flex: 1 1 0;
+  }
+
+  .pageManagerRole {
+    flex: 0 0 auto;
+  }
+}

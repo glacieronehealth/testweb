@@ -4,6 +4,7 @@ import { ModeStore } from './ModeStore';
 import { FormattingStore } from './FormattingStore';
 import { AssetStore } from './AssetStore';
 import { SiteStore } from './SiteStore';
+import { PageAdminStore } from './PageAdminStore';
 import { frameIds } from '../pages/pageFrame.ts';
 
 export class RootStore {
@@ -15,6 +16,7 @@ export class RootStore {
   formatStore: FormattingStore;
   assetStore: AssetStore;
   siteStore: SiteStore;
+  pageAdminStore: PageAdminStore;
 
   constructor() {
     this.contentStore = new ContentStore();
@@ -25,6 +27,7 @@ export class RootStore {
     this.formatStore = new FormattingStore();
     this.assetStore = new AssetStore();
     this.siteStore = new SiteStore();
+    this.pageAdminStore = new PageAdminStore();
   }
 
   // Loads the site config, then the page the location search string (e.g. "?page=about") asks for,

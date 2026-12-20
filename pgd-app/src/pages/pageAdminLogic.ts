@@ -1,0 +1,32 @@
+import type { PageReference } from '../interfaces/PageAdmin.ts';
+
+// Readable form of a reference, for the warning before a rename or delete.
+export function describeReference(ref: PageReference): string {
+    switch (ref.kind) {
+        case 'home':
+            return 'Site config: home page';
+        case 'defaultHeader':
+            return 'Site config: default header';
+        case 'defaultFooter':
+            return 'Site config: default footer';
+        case 'headerId':
+            return `Header of page "${ref.source}"`;
+        case 'footerId':
+            return `Footer of page "${ref.source}"`;
+        case 'menu':
+            return `Menu item "${ref.label ?? ''}" in "${ref.source}"`;
+    }
+}
+
+export interface PageFilterResult {
+    pages: string[];
+    // Number of matches before the limit was applied.
+    total: number;
+}
+
+// Case-insensitive substring match; only the first `limit` matches are returned to keep long lists fast.
+export function filterPages(pages: string[], query: string, limit: number): PageFilterResult {
+    const needle = query.trim().toLowerCase();
+    const matches = needle === '' ? pages : pages.filter((id) => id.includes(needle));
+    return { pages: matches.slice(0, limit), total: matches.length };
+}
