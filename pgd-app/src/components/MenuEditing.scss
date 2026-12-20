@@ -1,0 +1,67 @@
+.menuEditing {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.menuEditingList {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+.menuEditingItem {
+  margin-bottom: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.menuEditingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+
+  input[type='text'] {
+    flex: 1 1 8em;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: #c00;
+  }
+
+  button {
+    min-width: 36px;
+    min-height: 36px;
+    border: 1px solid #999;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+  }
+}
+
+.menuEditingKind {
+  flex: 1 1 8em;
+  color: #666;
+}
+
+.menuEditingAdd {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.menuEditingHint {
+  margin: 0;
+  color: #c00;
+}

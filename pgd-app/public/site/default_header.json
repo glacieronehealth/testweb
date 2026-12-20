@@ -3,6 +3,43 @@
     "type": "section",
     "children": [
         {
+            "id": "b3f1c1e2-6d0a-4c7e-9a52-1f0e8d4a7c11",
+            "type": "menu",
+            "props": {
+                "items": [
+                    {
+                        "label": "Home",
+                        "target": "main"
+                    },
+                    {
+                        "label": "Imprint",
+                        "target": "imprint"
+                    },
+                    {
+                        "label": "Other stuff",
+                        "items": [
+                            {
+                                "label": "Imprint again",
+                                "target": "imprint"
+                            },
+                            {
+                                "label": "Home again",
+                                "target": "main"
+                            },
+                            {
+                                "label": "Invalid entry 1",
+                                "target": "foo"
+                            },
+                            {
+                                "label": "Invalid entry 2",
+                                "target": "bar"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
             "id": "c86c0081-7a90-437e-8372-8f210c9736f3",
             "type": "text",
             "props": {

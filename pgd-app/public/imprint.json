@@ -1,0 +1,13 @@
+{
+    "id": "16f322a4-3fc6-4052-acfb-e5de11e7376d",
+    "type": "section",
+    "children": [
+        {
+            "id": "87d71ad2-220c-476f-9702-10de509a8091",
+            "type": "text",
+            "props": {
+                "value": "<h1 style=\"text-align: left;\">Imprint</h1><p style=\"text-align: left;\">Please provide an imprint here.</p>"
+            }
+        }
+    ]
+}

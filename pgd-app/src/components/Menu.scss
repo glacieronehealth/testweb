@@ -1,0 +1,89 @@
+// Mobile first: all levels are stacked lists, sub-lists are indented below their group.
+.menuNode {
+  font-size: 14px;
+
+  &--empty {
+    padding: 8px;
+    border: 1px dashed #999;
+  }
+}
+
+.menuList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &--level1,
+  &--level2 {
+    padding-left: 16px;
+  }
+}
+
+.menuItem {
+  position: relative;
+
+  &--hidden > .menuLink {
+    opacity: 0.5;
+    font-style: italic;
+  }
+}
+
+.menuLink {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #ccc;
+  }
+
+  &[aria-current='page'] {
+    font-weight: bold;
+  }
+}
+
+.menuGroup::after {
+  content: ' ▾';
+}
+
+@media (min-width: 640px) {
+  // Level 0 is a row; deeper levels are dropdowns (level 2+ opens to the right).
+  .menuList--level0 {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .menuList--level0 > .menuItem > .menuLink {
+    width: auto;
+  }
+
+  .menuList--level1,
+  .menuList--level2 {
+    position: absolute;
+    z-index: 10;
+    min-width: 12em;
+    padding-left: 0;
+    border: 1px solid #aaa;
+    background: #eee;
+  }
+
+  .menuList--level1 {
+    top: 100%;
+    left: 0;
+  }
+
+  .menuList--level2 {
+    top: 0;
+    left: 100%;
+  }
+}
