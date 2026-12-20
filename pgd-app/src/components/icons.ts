@@ -24,6 +24,8 @@ export {
     Quote,
     Redo2,
     Save,
+    Settings,
+    SlidersHorizontal,
     Strikethrough,
     Subscript,
     Superscript,

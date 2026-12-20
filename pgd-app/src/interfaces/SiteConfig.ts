@@ -12,3 +12,8 @@ export interface SiteConfig {
 export interface SiteRepository {
     loadConfig(): Promise<SiteConfig>;
 }
+
+// Contract for saving the site config (dev mode only). Rejects with the server's message.
+export interface SiteConfigWriter {
+    saveConfig(config: SiteConfig): Promise<void>;
+}

@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createPage, deletePage, findReferences, listPages, PageStoreError, renamePage } from './pageStore.js';
+import { createPage, deletePage, findReferences, listPages, PageStoreError, renamePage, saveSiteConfig } from './pageStore.js';
 
 let dir;
 const write = (rel, data) => fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true }).then(() => fs.writeFile(path.join(dir, rel), JSON.stringify(data)));
@@ -57,7 +57,6 @@ describe('pageStore', () => {
 
   it('refuses to delete pages the site config uses', async () => {
     await rejects(deletePage(dir, 'main', { confirm: true }), 409);
-    await rejects(deletePage(dir, 'site/default_header', { confirm: true }), 409);
   });
 
   it('renames a page and rewrites all references', async () => {
@@ -69,12 +68,9 @@ describe('pageStore', () => {
     assert.deepEqual(await findReferences(dir, 'reports/q1'), []);
   });
 
-  it('updates the site config when its pages are renamed', async () => {
+  it('updates the site config when the home page is renamed', async () => {
     await renamePage(dir, 'main', 'start', { confirm: true });
     assert.equal((await read('pgd.json')).home, 'start');
-    await renamePage(dir, 'site/default_header', 'head', { confirm: true });
-    assert.equal((await read('pgd.json')).defaultHeader, 'head');
-    assert.equal(await exists('site/default_header.json'), false);
   });
 
   it('refuses invalid renames and keeps everything intact', async () => {
@@ -82,6 +78,22 @@ describe('pageStore', () => {
     await rejects(renamePage(dir, 'reports/q1', 'con', { confirm: true }), 400);
     await rejects(renamePage(dir, 'nope', 'other'), 404);
     assert.equal(await exists('reports/q1.json'), true);
+  });
+
+  it('never renames or deletes the standard header and footer', async () => {
+    await rejects(renamePage(dir, 'site/default_header', 'head', { confirm: true }), 409);
+    await rejects(deletePage(dir, 'site/default_footer', { confirm: true }), 409);
+    assert.equal(await exists('site/default_header.json'), true);
+  });
+
+  it('saves site config fields that name existing pages and keeps other fields', async () => {
+    await write('pgd.json', { home: 'main', title: 'Keep me' });
+    await saveSiteConfig(dir, { home: 'reports/q1', defaultHeader: 'site/default_header', ignored: 'x' });
+    assert.deepEqual(await read('pgd.json'), { home: 'reports/q1', title: 'Keep me', defaultHeader: 'site/default_header' });
+    await rejects(saveSiteConfig(dir, { home: 'nope' }), 404);
+    await rejects(saveSiteConfig(dir, { home: '../x' }), 400);
+    await rejects(saveSiteConfig(dir, null), 400);
+    assert.equal((await read('pgd.json')).home, 'reports/q1');
   });
 
   it('refuses to touch a damaged site config', async () => {

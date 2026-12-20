@@ -35,6 +35,11 @@ export class RootStore {
   async start(search: string) {
     await this.siteStore.load();
     await this.contentStore.loadPage(this.siteStore.pageIdFor(search));
+    await this.loadFrame();
+  }
+
+  // (Re)loads the header and footer documents the current page and site config ask for.
+  async loadFrame() {
     const ids = frameIds(this.contentStore.root, this.siteStore.config);
     await Promise.all([this.headerStore.loadPage(ids.header), this.footerStore.loadPage(ids.footer)]);
   }

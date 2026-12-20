@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js';
 import { isValidPageId } from './server/pageId.js';
-import { PageStoreError, createPage, deletePage, findReferences, listPages, renamePage } from './server/pageStore.js';
+import { PageStoreError, createPage, deletePage, findReferences, listPages, renamePage, saveSiteConfig } from './server/pageStore.js';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./pgd-app/dist');
@@ -159,6 +159,10 @@ const server = http.createServer(async (req, res) => {
 
         case 'delete-page':
           await deletePage(CONTENT_DIR, payload.pageId, { confirm: payload.confirm === true });
+          return sendJson(res, 200, { ok: true });
+
+        case 'save-site-config':
+          await saveSiteConfig(CONTENT_DIR, payload.config);
           return sendJson(res, 200, { ok: true });
 
         default:

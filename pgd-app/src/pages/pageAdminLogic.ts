@@ -30,3 +30,12 @@ export function filterPages(pages: string[], query: string, limit: number): Page
     const matches = needle === '' ? pages : pages.filter((id) => id.includes(needle));
     return { pages: matches.slice(0, limit), total: matches.length };
 }
+
+// Same two ids as the server's PROTECTED_PAGES: they can be neither renamed nor deleted.
+export const PROTECTED_PAGE_IDS: readonly string[] = ['site/default_header', 'site/default_footer'];
+
+// Page ids for pickers: the `site/` documents (header and footer designs) first, the rest alphabetical.
+export function pickerOrder(pages: string[]): string[] {
+    const isSite = (id: string) => id.startsWith('site/');
+    return [...pages].sort((a, b) => Number(isSite(b)) - Number(isSite(a)) || a.localeCompare(b));
+}

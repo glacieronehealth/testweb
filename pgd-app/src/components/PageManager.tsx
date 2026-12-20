@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
-import { filterPages } from '../pages/pageAdminLogic.ts';
+import { PROTECTED_PAGE_IDS, filterPages } from '../pages/pageAdminLogic.ts';
 import { isValidPageId } from '../pages/pageId.ts';
 import Modal from './Modal.tsx';
 import { Pencil, Plus, Trash2 } from './icons.ts';
@@ -32,6 +32,7 @@ const PageManager = observer(({ onClose }: PageManagerProps) => {
     const { home, defaultHeader, defaultFooter } = siteStore.config;
     const roles = (id: string) =>
         [id === home && 'home', id === defaultHeader && 'default header', id === defaultFooter && 'default footer'].filter(Boolean).join(', ');
+    const isUsedBySite = (id: string) => PROTECTED_PAGE_IDS.includes(id) || id === home || id === defaultHeader || id === defaultFooter;
     const newIdValid = isValidPageId(newId) && !pageAdminStore.exists(newId);
 
     const create = async (event: SubmitEvent) => {
@@ -79,14 +80,20 @@ const PageManager = observer(({ onClose }: PageManagerProps) => {
                             <a className="pageManagerId" href={siteStore.href(id)}>{id}</a>
                             {roles(id) && <span className="pageManagerRole">{roles(id)}</span>}
                             <span className="pageManagerActions">
-                                <button type="button" aria-label={`Rename ${id}`} title="Rename or move" onClick={() => { setAction({ kind: 'rename', pageId: id }); }}>
+                                <button
+                                    type="button"
+                                    aria-label={`Rename ${id}`}
+                                    title={PROTECTED_PAGE_IDS.includes(id) ? 'Standard header/footer: cannot be renamed' : 'Rename or move'}
+                                    disabled={PROTECTED_PAGE_IDS.includes(id)}
+                                    onClick={() => { setAction({ kind: 'rename', pageId: id }); }}
+                                >
                                     <Pencil size={14} />
                                 </button>
                                 <button
                                     type="button"
                                     aria-label={`Delete ${id}`}
-                                    title={id === home || id === defaultHeader || id === defaultFooter ? 'Used by the site config' : 'Delete'}
-                                    disabled={id === home || id === defaultHeader || id === defaultFooter}
+                                    title={isUsedBySite(id) ? 'Used by the site config' : 'Delete'}
+                                    disabled={isUsedBySite(id)}
                                     onClick={() => { setAction({ kind: 'delete', pageId: id }); }}
                                 >
                                     <Trash2 size={14} />

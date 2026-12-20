@@ -34,7 +34,7 @@ Decided priority: multi-page before the PDF/document node, because it changes th
 4. [x] Header and footer as documents (`site/default_header`, `site/default_footer`, overridable per page by `headerId`/`footerId`), replacing the hardcoded components; built-in fallback if missing.
 5. [x] `menu` node type (registry + `NODE_TYPES`, tests for the pure parts).
 6. [x] Server actions (done; UI is step 7) next to `save-item`: `create-page`, `rename-page`, `delete-page` (after a reference check), dev-only folder listing (like `/api/assets`) for the page picker and consistency checks; same hardening (validated ids, atomic writes, no overwrite on create), with tests.
-7. [x] (browser check pending) Dev-mode page management UI (add, rename, delete pages; page picker; modal).
+7. [x] (browser check pending; incl. 7b: page and project properties, protected `site/default_*`) Dev-mode page management UI (add, rename, delete pages; page picker; modal).
 8. Internal page links in text (TipTap link extension with page picker), link-integrity check on rename/delete.
 9. Per-page title/description (`document.title`, meta tags), 404 page; optional `sitemap.xml` / pre-rendering.
 

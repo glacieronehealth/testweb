@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeReference, filterPages } from './pageAdminLogic.ts';
+import { describeReference, filterPages, pickerOrder } from './pageAdminLogic.ts';
 
 describe('describeReference', () => {
     it('names the place of each kind of reference', () => {
@@ -21,5 +21,13 @@ describe('filterPages', () => {
 
     it('limits the result but reports the total', () => {
         expect(filterPages(pages, '', 3)).toEqual({ pages: pages.slice(0, 3), total: 4 });
+    });
+});
+
+describe('pickerOrder', () => {
+    it('puts site documents first and keeps the input unchanged', () => {
+        const pages = ['main', 'site/default_header', 'about', 'site/default_footer'];
+        expect(pickerOrder(pages)).toEqual(['site/default_footer', 'site/default_header', 'about', 'main']);
+        expect(pages[0]).toBe('main');
     });
 });

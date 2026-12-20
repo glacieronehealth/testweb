@@ -16,6 +16,9 @@ import {
 
 export const SITE_FILE = 'pgd.json';
 
+// The standard header and footer documents keep their ids, whatever the site config says.
+export const PROTECTED_PAGES = ['site/default_header', 'site/default_footer'];
+
 export class PageStoreError extends Error {
   constructor(status, message, extra = {}) {
     super(message);
@@ -152,8 +155,13 @@ function checkConfirmed(references, confirm) {
   }
 }
 
+function requireNotProtected(pageId) {
+  if (PROTECTED_PAGES.includes(pageId)) throw new PageStoreError(409, 'This page cannot be renamed or deleted');
+}
+
 export async function deletePage(contentDir, pageId, { confirm = false } = {}) {
   requireValidId(pageId);
+  requireNotProtected(pageId);
   await requireExists(contentDir, pageId);
   const references = await findReferences(contentDir, pageId);
   const site = effectiveSiteConfig(await readSiteConfig(contentDir));
@@ -168,6 +176,7 @@ export async function deletePage(contentDir, pageId, { confirm = false } = {}) {
 export async function renamePage(contentDir, pageId, newPageId, { confirm = false } = {}) {
   requireValidId(pageId);
   requireValidId(newPageId);
+  requireNotProtected(pageId);
   if (pageId === newPageId) throw new PageStoreError(400, 'The new id equals the old one');
   await requireExists(contentDir, pageId);
   if ((await readJson(pageFile(contentDir, newPageId))) !== undefined) {
@@ -191,4 +200,23 @@ export async function renamePage(contentDir, pageId, newPageId, { confirm = fals
   }
   await applyChanges(changes);
   await pruneEmptyFolders(contentDir, pageId);
+}
+
+const SITE_FIELDS = ['home', 'defaultHeader', 'defaultFooter'];
+
+// Sets the given site config fields (all must name existing pages); other fields of the file are kept.
+export async function saveSiteConfig(contentDir, fields) {
+  if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) {
+    throw new PageStoreError(400, 'Invalid site config');
+  }
+  const patch = {};
+  for (const key of SITE_FIELDS) {
+    if (!(key in fields)) continue;
+    requireValidId(fields[key]);
+    await requireExists(contentDir, fields[key]);
+    patch[key] = fields[key];
+  }
+  const current = await readSiteConfig(contentDir);
+  const config = { ...(typeof current === 'object' && current !== null && !Array.isArray(current) ? current : {}), ...patch };
+  await applyChanges([{ file: path.join(contentDir, SITE_FILE), content: serialize(config) }]);
 }
