@@ -9,6 +9,7 @@ import Modal from './Modal.tsx';
 import { Pencil, Plus, Trash2 } from './icons.ts';
 
 const PageActionDialog = lazy(() => import('./PageActionDialog.tsx'));
+const LinkCheckDialog = lazy(() => import('./LinkCheckDialog.tsx'));
 
 // Only this many matches are rendered; the search narrows down the rest.
 const LIST_LIMIT = 200;
@@ -22,6 +23,7 @@ const PageManager = observer(({ onClose }: PageManagerProps) => {
     const { pageAdminStore, siteStore } = useStores();
     const [query, setQuery] = useState('');
     const [newId, setNewId] = useState('');
+    const [checking, setChecking] = useState(false);
     const [action, setAction] = useState<{ kind: 'rename' | 'delete'; pageId: string } | null>(null);
 
     useEffect(() => {
@@ -43,7 +45,12 @@ const PageManager = observer(({ onClose }: PageManagerProps) => {
     };
 
     return (
-        <Modal title="Pages" onClose={onClose} footer={<button type="button" onClick={onClose}>Close</button>}>
+        <Modal title="Pages" onClose={onClose} footer={
+            <>
+                <button type="button" onClick={() => { setChecking(true); }}>Check links</button>
+                <button type="button" onClick={onClose}>Close</button>
+            </>
+        }>
             <div className="pageManager">
                 <form className="pageManagerBar" onSubmit={(event) => { void create(event); }}>
                     <input
@@ -105,6 +112,11 @@ const PageManager = observer(({ onClose }: PageManagerProps) => {
                 {total > pages.length && <p className="pageManagerHint">{total - pages.length} more: refine the search.</p>}
                 {!pageAdminStore.loading && total === 0 && <p className="pageManagerHint">No pages found.</p>}
             </div>
+            {checking && (
+                <Suspense fallback={null}>
+                    <LinkCheckDialog onClose={() => { setChecking(false); }} />
+                </Suspense>
+            )}
             {action && (
                 <Suspense fallback={null}>
                     <PageActionDialog kind={action.kind} pageId={action.pageId} onClose={() => { setAction(null); }} />

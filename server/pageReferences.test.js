@@ -14,7 +14,7 @@ const page = () => ({
   props: { headerId: 'site/other', footerId: 'x' },
   children: [
     { id: 'm', type: 'menu', props: { items: [{ label: 'A', target: 'x' }, { label: 'G', items: [{ label: 'B', target: 'x/y' }, { label: 'C', target: 'x' }] }] } },
-    { id: 't', type: 'text', props: { value: '<p>x</p>', target: 'x' } },
+    { id: 't', type: 'text', props: { value: '<p><a href="?page=x">x</a> and href="?page=x"</p>', target: 'x' } },
   ],
 });
 
@@ -24,6 +24,7 @@ describe('page references', () => {
       { kind: 'footerId' },
       { kind: 'menu', label: 'A' },
       { kind: 'menu', label: 'C' },
+      { kind: 'link' },
     ]);
     assert.deepEqual(findPageReferences(page(), 'site/other'), [{ kind: 'headerId' }]);
     assert.deepEqual(findPageReferences(null, 'x'), []);
@@ -33,9 +34,9 @@ describe('page references', () => {
     const original = page();
     const result = rewritePageReferences(original, 'x', 'z');
     assert.deepEqual(findPageReferences(result, 'x'), []);
-    assert.equal(findPageReferences(result, 'z').length, 3);
+    assert.equal(findPageReferences(result, 'z').length, 4);
+    assert.equal(result.children[1].props.value, '<p><a href="?page=z">x</a> and href="?page=x"</p>');
     assert.equal(result.children[0].props.items[1].items[0].target, 'x/y');
-    assert.equal(result.children[1].props.target, 'x');
     assert.deepEqual(original, page());
   });
 

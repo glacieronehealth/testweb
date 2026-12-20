@@ -15,6 +15,8 @@ const defaultState: FormatState = {
     alignment: 'left',
     heading: 0,
     fontFamily: null,
+    link: null,
+    canLink: false,
 };
 
 // Owns the observable state of the text formatting at the editor's
@@ -72,6 +74,9 @@ export class FormattingStore {
     setAlignment(alignment: Alignment) { this.act((a) => { a.setAlignment(alignment); }); }
     setHeading(level: HeadingLevel) { this.act((a) => { a.setHeading(level); }); }
     setFontFamily(font: string) { this.act((a) => { a.setFontFamily(font); }); }
+
+    setLink(href: string) { this.act((a) => { a.setLink(href); }); }
+    unsetLink() { this.act((a) => { a.unsetLink(); }); }
 
     undo() { this.act((a) => { a.undo(); }); }
     redo() { this.act((a) => { a.redo(); }); }

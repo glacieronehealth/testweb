@@ -1,4 +1,4 @@
-import type { PageAdminRepository, PageReference } from '../interfaces/PageAdmin.ts';
+import type { BrokenReference, PageAdminRepository, PageReference } from '../interfaces/PageAdmin.ts';
 
 async function failure(res: Response): Promise<Error> {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -15,6 +15,11 @@ export class HttpPageAdminRepository implements PageAdminRepository {
     async findReferences(pageId: string): Promise<PageReference[]> {
         const body = await this.action({ action: 'page-references', pageId });
         return (body as { references: PageReference[] }).references;
+    }
+
+    async checkLinks(): Promise<BrokenReference[]> {
+        const body = await this.action({ action: 'check-links' });
+        return (body as { broken: BrokenReference[] }).broken;
     }
 
     async createPage(pageId: string): Promise<void> {

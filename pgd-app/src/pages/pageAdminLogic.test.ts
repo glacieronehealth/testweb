@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeReference, filterPages, pickerOrder } from './pageAdminLogic.ts';
+import { describeBrokenReference, describeReference, filterPages, pickerOrder } from './pageAdminLogic.ts';
 
 describe('describeReference', () => {
     it('names the place of each kind of reference', () => {
@@ -8,6 +8,11 @@ describe('describeReference', () => {
         expect(describeReference({ source: 'site/default_header', kind: 'menu', label: 'News' })).toBe(
             'Menu item "News" in "site/default_header"',
         );
+        expect(describeReference({ source: 'a', kind: 'link' })).toBe('Text link in "a"');
+    });
+
+    it('adds the missing target to a broken reference', () => {
+        expect(describeBrokenReference({ source: 'a', kind: 'link', target: 'gone' })).toBe('Text link in "a" points to "gone"');
     });
 });
 

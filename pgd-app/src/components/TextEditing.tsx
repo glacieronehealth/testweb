@@ -9,6 +9,7 @@ import FontFamily from '@tiptap/extension-font-family';
 import { useContentStore, useStores } from '../stores/StoreContext.ts';
 import { TipTapAdapter } from '../adapters/TipTapAdapter.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
+import { isAllowedLinkHref } from '../links/linkLogic.ts';
 import { valueOf } from '../interfaces/TreeNode.ts';
 import EditorMenu from './EditorMenu';
 import './Text.scss';
@@ -19,7 +20,16 @@ const TextEditing = ({ node }: NodeComponentProps) => {
     const contentStore = useContentStore();
 
     const editor = useEditor({
-        extensions: [StarterKit, TextAlign.configure({ types: ['heading', 'paragraph'] }), Subscript, Superscript, TextStyle, FontFamily],
+        extensions: [StarterKit.configure({
+            // Links are set deliberately through the link dialog; clicking one in the editor selects it for editing.
+            link: {
+                autolink: false,
+                linkOnPaste: false,
+                openOnClick: false,
+                HTMLAttributes: {},
+                isAllowedUri: (href) => isAllowedLinkHref(href),
+            },
+        }), TextAlign.configure({ types: ['heading', 'paragraph'] }), Subscript, Superscript, TextStyle, FontFamily],
         content: valueOf(node),
         onUpdate: ({ editor }) => {
             contentStore.updateNodeProps(node.id, { value: editor.getHTML() });

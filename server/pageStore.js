@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isValidPageId } from './pageId.js';
 import {
+  collectPageTargets,
   effectiveSiteConfig,
   findPageReferences,
   findSiteReferences,
@@ -82,6 +83,24 @@ export async function findReferences(contentDir, pageId) {
     for (const ref of findPageReferences(doc, pageId)) references.push({ source: id, ...ref });
   }
   return references;
+}
+
+// References to pages that do not exist: [{ source, kind, label?, target }]. Covers the site config,
+// page frames, menus and text links.
+export async function findBrokenReferences(contentDir) {
+  const pages = await listPages(contentDir);
+  const existing = new Set(pages);
+  const broken = [];
+  const site = effectiveSiteConfig(await readSiteConfig(contentDir));
+  for (const [kind, target] of Object.entries(site)) {
+    if (!existing.has(target)) broken.push({ source: SITE_FILE, kind, target });
+  }
+  for (const id of pages) {
+    for (const ref of collectPageTargets(await readJson(pageFile(contentDir, id)))) {
+      if (!existing.has(ref.target)) broken.push({ source: id, ...ref });
+    }
+  }
+  return broken;
 }
 
 // Writes all files to temp files first, then moves them into place. If anything fails the

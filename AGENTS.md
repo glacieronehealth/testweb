@@ -24,7 +24,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 ├── README.md            ← project description (public)
 ├── LICENSE              ← Apache License 2.0
 ├── server.js            ← content-editing server entry point (plain Node, no deps) — see below
-├── server/              ← modules of server.js (assetStore.js, pageId.js, pageStore.js, pageReferences.js) with their tests: `node --test server/` (run in the container)
+├── server/              ← modules of server.js (assetStore.js, pageId.js, pageStore.js, pageReferences.js, htmlLinks.js) with their tests: `node --test server/` (run in the container)
 ├── shared/              ← data shared by tests of server and app (pageIdCases.json); no shared code, see DESIGN.md
 ├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)
 ├── Dockerfile           ← Dockerfile for the node:24 container

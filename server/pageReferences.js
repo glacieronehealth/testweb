@@ -1,10 +1,12 @@
 import { isValidPageId } from './pageId.js';
+import { pageLinkTargets, rewritePageLinks } from './htmlLinks.js';
 
 // Where pages are referenced, and rewriting those references. Pure functions on parsed JSON.
 // Only structured fields count (exact matches, nothing is guessed):
 //   - site config (`pgd.json`): home, defaultHeader, defaultFooter (absent = the default applies)
 //   - page root props: headerId, footerId
 //   - menu nodes: props.items[].target (nested through items[].items)
+//   - text nodes: page links `<a href="?page=<id>">` in props.value (see htmlLinks.js)
 
 export const SITE_DEFAULTS = {
   home: 'main',
@@ -45,20 +47,30 @@ function forEachNode(node, visit) {
   if (Array.isArray(node.children)) node.children.forEach((child) => { forEachNode(child, visit); });
 }
 
-// All references to `pageId` in a page document: [{ kind, label? }].
-export function findPageReferences(doc, pageId) {
+// Every page a page document refers to: [{ kind, target, label? }] (targets may be invalid or missing).
+export function collectPageTargets(doc) {
   const found = [];
   if (isObject(doc)) {
     for (const field of FRAME_FIELDS) {
-      if (doc.props?.[field] === pageId) found.push({ kind: field });
+      if (typeof doc.props?.[field] === 'string') found.push({ kind: field, target: doc.props[field] });
     }
   }
   forEachNode(doc, (node) => {
     forEachMenuItem(menuItems(node), (item) => {
-      if (item.target === pageId) found.push({ kind: 'menu', label: String(item.label ?? '') });
+      if (typeof item.target === 'string') found.push({ kind: 'menu', label: String(item.label ?? ''), target: item.target });
     });
+    if (node.type === 'text' && typeof node.props?.value === 'string') {
+      for (const target of pageLinkTargets(node.props.value)) found.push({ kind: 'link', target });
+    }
   });
   return found;
+}
+
+// All references to `pageId` in a page document: [{ kind, label? }].
+export function findPageReferences(doc, pageId) {
+  return collectPageTargets(doc)
+    .filter((ref) => ref.target === pageId)
+    .map(({ target: _target, ...ref }) => ref);
 }
 
 // References in the site config: [{ kind: 'home' | 'defaultHeader' | 'defaultFooter' }].
@@ -77,6 +89,9 @@ export function rewritePageReferences(doc, from, to) {
     forEachMenuItem(menuItems(node), (item) => {
       if (item.target === from) item.target = to;
     });
+    if (node.type === 'text' && typeof node.props?.value === 'string') {
+      node.props.value = rewritePageLinks(node.props.value, from, to);
+    }
   });
   return copy;
 }

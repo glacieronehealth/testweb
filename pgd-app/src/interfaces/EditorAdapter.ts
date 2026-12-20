@@ -23,6 +23,10 @@ export interface FormatState {
     alignment: Alignment;
     heading: HeadingLevel;
     fontFamily: string | null;
+    // Target of the link at the selection, or null if there is none.
+    link: string | null;
+    // Whether a link can be set or changed here (a selection, or the cursor in an existing link).
+    canLink: boolean;
 }
 
 export interface EditorAdapter {
@@ -44,6 +48,10 @@ export interface EditorAdapter {
 
     // Empty string means "reset to the default font".
     setFontFamily(font: string): void;
+
+    // `href` is an internal (`?page=<id>`) or an acceptable external link, see links/linkLogic.ts.
+    setLink(href: string): void;
+    unsetLink(): void;
 
     undo(): void;
     redo(): void;

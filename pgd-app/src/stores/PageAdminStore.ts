@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import type { PageAdminRepository, PageReference } from '../interfaces/PageAdmin.ts';
+import type { BrokenReference, PageAdminRepository, PageReference } from '../interfaces/PageAdmin.ts';
 import { HttpPageAdminRepository } from '../adapters/HttpPageAdminRepository.ts';
 
 // The list of pages and the page management actions (dev mode only; production never loads it).
@@ -47,6 +47,17 @@ export class PageAdminStore {
       return await this.repository.findReferences(pageId);
     } catch (err) {
       runInAction(() => { this.error = messageOf(err, 'The references could not be determined'); });
+      return null;
+    }
+  }
+
+  // Null (see `error`) if the check failed.
+  async checkLinks(): Promise<BrokenReference[] | null> {
+    this.error = null;
+    try {
+      return await this.repository.checkLinks();
+    } catch (err) {
+      runInAction(() => { this.error = messageOf(err, 'The links could not be checked'); });
       return null;
     }
   }

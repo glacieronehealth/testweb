@@ -1,6 +1,6 @@
 import './EditorMenu.scss';
-import type { ReactNode } from 'react';
-import type { ChangeEvent } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
 import type { HeadingLevel } from '../interfaces/EditorAdapter.ts';
@@ -12,6 +12,7 @@ import {
     Bold,
     Code,
     Italic,
+    Link as LinkIcon,
     List,
     ListOrdered,
     Quote,
@@ -23,6 +24,8 @@ import {
     Undo2,
     Underline,
 } from './icons';
+
+const LinkDialog = lazy(() => import('./LinkDialog.tsx'));
 
 // Web-safe font families offered in the font select, in display order.
 const FONT_FAMILIES = [
@@ -45,16 +48,18 @@ const ICON_SIZE = 16;
 interface IconButtonProps {
     title: string;
     active: boolean;
+    disabled?: boolean;
     icon: ReactNode;
     onClick: () => void;
 }
 
-const IconButton = ({ title, active, icon, onClick }: IconButtonProps) => (
+const IconButton = ({ title, active, disabled, icon, onClick }: IconButtonProps) => (
     <button
         type="button"
         className={active ? 'editorIcon active' : 'editorIcon'}
         title={title}
         aria-pressed={active}
+        disabled={disabled}
         onClick={onClick}
     >
         {icon}
@@ -69,6 +74,7 @@ const EditorMenu = observer(() => {
 
     const { formatStore } = useStores();
     const { state } = formatStore;
+    const [linking, setLinking] = useState(false);
 
     const onHeadingChange = (event: ChangeEvent<HTMLSelectElement>) => {
         const value = event.target.value;
@@ -128,12 +134,24 @@ const EditorMenu = observer(() => {
                 <IconButton title="Align right" active={state.alignment === 'right'} icon={<AlignRight size={ICON_SIZE} />} onClick={() => { formatStore.setAlignment('right'); }} />
                 <IconButton title="Justify" active={state.alignment === 'justify'} icon={<AlignJustify size={ICON_SIZE} />} onClick={() => { formatStore.setAlignment('justify'); }} />
                 <span className="editorSeparator" />
+                <IconButton title="Link" active={state.link !== null} disabled={!state.canLink} icon={<LinkIcon size={ICON_SIZE} />} onClick={() => { setLinking(true); }} />
+                <span className="editorSeparator" />
                 <IconButton title="Subscript" active={state.subscript} icon={<Subscript size={ICON_SIZE} />} onClick={() => { formatStore.toggleSubscript(); }} />
                 <IconButton title="Superscript" active={state.superscript} icon={<Superscript size={ICON_SIZE} />} onClick={() => { formatStore.toggleSuperscript(); }} />
                 <span className="editorSeparator" />
                 <IconButton title="Undo" active={false} icon={<Undo2 size={ICON_SIZE} />} onClick={() => { formatStore.undo(); }} />
                 <IconButton title="Redo" active={false} icon={<Redo2 size={ICON_SIZE} />} onClick={() => { formatStore.redo(); }} />
             </div>
+            {linking && (
+                <Suspense fallback={null}>
+                    <LinkDialog
+                        href={state.link}
+                        onSave={(href) => { formatStore.setLink(href); setLinking(false); }}
+                        onRemove={() => { formatStore.unsetLink(); setLinking(false); }}
+                        onClose={() => { setLinking(false); }}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 });

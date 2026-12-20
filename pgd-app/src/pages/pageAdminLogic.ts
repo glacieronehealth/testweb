@@ -1,4 +1,4 @@
-import type { PageReference } from '../interfaces/PageAdmin.ts';
+import type { BrokenReference, PageReference } from '../interfaces/PageAdmin.ts';
 
 // Readable form of a reference, for the warning before a rename or delete.
 export function describeReference(ref: PageReference): string {
@@ -15,7 +15,13 @@ export function describeReference(ref: PageReference): string {
             return `Footer of page "${ref.source}"`;
         case 'menu':
             return `Menu item "${ref.label ?? ''}" in "${ref.source}"`;
+        case 'link':
+            return `Text link in "${ref.source}"`;
     }
+}
+
+export function describeBrokenReference(ref: BrokenReference): string {
+    return `${describeReference(ref)} points to "${ref.target}"`;
 }
 
 export interface PageFilterResult {

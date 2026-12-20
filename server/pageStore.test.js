@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createPage, deletePage, findReferences, listPages, PageStoreError, renamePage, saveSiteConfig } from './pageStore.js';
+import { createPage, deletePage, findBrokenReferences, findReferences, listPages, PageStoreError, renamePage, saveSiteConfig } from './pageStore.js';
 
 let dir;
 const write = (rel, data) => fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true }).then(() => fs.writeFile(path.join(dir, rel), JSON.stringify(data)));
@@ -94,6 +94,15 @@ describe('pageStore', () => {
     await rejects(saveSiteConfig(dir, { home: '../x' }), 400);
     await rejects(saveSiteConfig(dir, null), 400);
     assert.equal((await read('pgd.json')).home, 'reports/q1');
+  });
+
+  it('reports references to missing pages', async () => {
+    await write('about.json', node({ props: { footerId: 'gone' }, children: [{ id: 't', type: 'text', props: { value: '<a href="?page=nowhere">x</a><a href="?page=main">y</a>' } }, menu('reports/q9')] }));
+    assert.deepEqual(await findBrokenReferences(dir), [
+      { source: 'about', kind: 'footerId', target: 'gone' },
+      { source: 'about', kind: 'link', target: 'nowhere' },
+      { source: 'about', kind: 'menu', label: 'L', target: 'reports/q9' },
+    ]);
   });
 
   it('refuses to touch a damaged site config', async () => {

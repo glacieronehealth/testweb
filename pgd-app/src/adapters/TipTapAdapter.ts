@@ -4,6 +4,8 @@ import type { Editor } from '@tiptap/core';
 // the component that creates the editor.
 import '@tiptap/extension-text-align';
 import '@tiptap/extension-font-family';
+import '@tiptap/extension-link';
+import { pageIdOfLink } from '../links/linkLogic.ts';
 import type {
     Alignment,
     EditorAdapter,
@@ -38,6 +40,8 @@ export class TipTapAdapter implements EditorAdapter {
                 ? (parent.attrs.level as HeadingLevel)
                 : 0,
             fontFamily: (this.editor.getAttributes('textStyle').fontFamily as string | undefined) ?? null,
+            link: (this.editor.getAttributes('link').href as string | undefined) ?? null,
+            canLink: this.editor.isActive('link') || !this.editor.state.selection.empty,
         };
     }
 
@@ -70,6 +74,16 @@ export class TipTapAdapter implements EditorAdapter {
         const chain = this.editor.chain().focus();
         (font === '' ? chain.unsetFontFamily() : chain.setFontFamily(font)).run();
     }
+
+    // Internal links open in the same tab and need nothing else; external ones open in a new tab without leaking the opener.
+    setLink(href: string) {
+        const attributes = pageIdOfLink(href) !== null
+            ? { href, target: null, rel: null }
+            : { href, target: '_blank', rel: 'noopener noreferrer' };
+        this.editor.chain().focus().extendMarkRange('link').setLink(attributes).run();
+    }
+
+    unsetLink() { this.editor.chain().focus().extendMarkRange('link').unsetLink().run(); }
 
     undo() { this.editor.chain().focus().undo().run(); }
     redo() { this.editor.chain().focus().redo().run(); }
