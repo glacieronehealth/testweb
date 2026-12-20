@@ -4,9 +4,12 @@ import { ModeStore } from './ModeStore';
 import { FormattingStore } from './FormattingStore';
 import { AssetStore } from './AssetStore';
 import { SiteStore } from './SiteStore';
+import { frameIds } from '../pages/pageFrame.ts';
 
 export class RootStore {
   contentStore: ContentStore;
+  headerStore: ContentStore;
+  footerStore: ContentStore;
   editorStore: EditorStore;
   modeStore: ModeStore;
   formatStore: FormattingStore;
@@ -15,6 +18,8 @@ export class RootStore {
 
   constructor() {
     this.contentStore = new ContentStore();
+    this.headerStore = new ContentStore();
+    this.footerStore = new ContentStore();
     this.editorStore = new EditorStore();
     this.modeStore = new ModeStore();
     this.formatStore = new FormattingStore();
@@ -22,10 +27,13 @@ export class RootStore {
     this.siteStore = new SiteStore();
   }
 
-  // Loads the site config, then the page the location search string (e.g. "?page=about") asks for.
+  // Loads the site config, then the page the location search string (e.g. "?page=about") asks for,
+  // then the header and footer documents that page uses.
   async start(search: string) {
     await this.siteStore.load();
     await this.contentStore.loadPage(this.siteStore.pageIdFor(search));
+    const ids = frameIds(this.contentStore.root, this.siteStore.config);
+    await Promise.all([this.headerStore.loadPage(ids.header), this.footerStore.loadPage(ids.footer)]);
   }
 }
 

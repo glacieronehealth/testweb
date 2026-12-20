@@ -2,7 +2,7 @@ import './PanelEditing.scss';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useStores } from '../stores/StoreContext.ts';
+import { useContentStore } from '../stores/StoreContext.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import {
     MAX_COLUMNS, MAX_RATIO, MAX_ROWS, MIN_COLUMNS, MIN_ROWS, isValidRows, panelColumns, panelRows, parseColumns,
@@ -20,7 +20,7 @@ const formatColumns = (columns: number[]) => columns.join(':');
 // Settings of a panel (column ratios and number of rows) above a live preview of the grid.
 // Changes are applied immediately and saved or cancelled together with the edit.
 const PanelEditing = observer(({ node }: NodeComponentProps) => {
-    const { contentStore } = useStores();
+    const contentStore = useContentStore();
     const columns = panelColumns(node);
     const rows = panelRows(node);
     const [customText, setCustomText] = useState(() => formatColumns(columns));

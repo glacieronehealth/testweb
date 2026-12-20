@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SITE_CONFIG, parseSiteConfig } from './siteConfig.ts';
 
 describe('parseSiteConfig', () => {
-    it('takes over a valid home page', () => {
-        expect(parseSiteConfig({ home: 'start/here' })).toEqual({ home: 'start/here' });
+    it('takes over valid fields and defaults the rest', () => {
+        expect(parseSiteConfig({ home: 'start/here', defaultHeader: 'x/head' })).toEqual({
+            ...DEFAULT_SITE_CONFIG,
+            home: 'start/here',
+            defaultHeader: 'x/head',
+        });
     });
 
     it('falls back to the defaults for anything invalid', () => {
-        for (const data of [null, undefined, 'x', 5, [], {}, { home: '../x' }, { home: 7 }, { home: 'pgd' }]) {
+        for (const data of [null, undefined, 'x', 5, [], {}, { home: '../x' }, { home: 7 }, { home: 'pgd' }, { defaultHeader: '../x', defaultFooter: 5 }]) {
             expect(parseSiteConfig(data)).toEqual(DEFAULT_SITE_CONFIG);
         }
     });

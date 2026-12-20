@@ -1,0 +1,13 @@
+{
+    "id": "6a1ecad6-e085-47d2-ba2b-2e5aaecb5005",
+    "type": "section",
+    "children": [
+        {
+            "id": "c86c0081-7a90-437e-8372-8f210c9736f3",
+            "type": "text",
+            "props": {
+                "value": "<p>HEADER</p>"
+            }
+        }
+    ]
+}

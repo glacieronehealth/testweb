@@ -2,6 +2,9 @@
 export interface SiteConfig {
     // pageId of the start page.
     home: string;
+    // pageIds of the documents rendered above and below every page (a page may override them).
+    defaultHeader: string;
+    defaultFooter: string;
 }
 
 // Contract for loading the site config. Never rejects: a missing or invalid

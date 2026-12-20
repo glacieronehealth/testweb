@@ -32,7 +32,8 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 └── pgd-app/             ← the Vite + React + TypeScript app (yarn)
     ├── public/
     │   ├── main.json       ← the start page (content file)
-    │   ├── pgd.json        ← site config (`home`)
+    │   ├── pgd.json        ← site config (`home`, `defaultHeader`, `defaultFooter`)
+    │   ├── site/           ← default_header.json, default_footer.json (header/footer documents)
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
@@ -40,7 +41,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
         ├── hooks/         ← shared React hooks (useNodeActions)
         ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests
         ├── pages/         ← pure page logic (pageId rules, site config parsing, query routing) + unit tests
-        └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, EditorStore, ModeStore, FormattingStore; useStores() in StoreContext.ts)
+        └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, EditorStore, ModeStore, FormattingStore; useStores() / useContentStore() in StoreContext.ts)
 ```
 
 ## Commands (yarn)
@@ -74,7 +75,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - **Multi-page design** (partly implemented; pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md. Today the site still has one page, `public/main.json`.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
-Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through `ContentStore`; new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).
+Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through the document's `ContentStore` (node components get it via `useContentStore()`, not `useStores()`; page, header and footer each have one); new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).
 
 ## Docker & security policy
 

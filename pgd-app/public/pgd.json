@@ -1,3 +1,5 @@
 {
-    "home": "main"
+    "home": "main",
+    "defaultHeader": "site/default_header",
+    "defaultFooter": "site/default_footer"
 }

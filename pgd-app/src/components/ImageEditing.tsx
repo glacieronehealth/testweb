@@ -3,7 +3,7 @@ import './ImageEditing.scss';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useStores } from '../stores/StoreContext.ts';
+import { useContentStore } from '../stores/StoreContext.ts';
 import { assetUrl, defaultAlt } from '../assets/assetLogic.ts';
 import type { Asset } from '../interfaces/Asset.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
@@ -12,7 +12,7 @@ import AssetBrowser from './AssetBrowser.tsx';
 
 // Choose the image, its alternative text and its caption. Changes are saved or cancelled with the edit.
 const ImageEditing = observer(({ node }: NodeComponentProps) => {
-    const { contentStore } = useStores();
+    const contentStore = useContentStore();
     const [browsing, setBrowsing] = useState(false);
     const src = stringProp(node, 'src');
 

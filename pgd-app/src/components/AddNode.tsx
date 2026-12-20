@@ -2,7 +2,7 @@ import './AddNode.scss';
 import './controls.scss';
 import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useStores } from '../stores/StoreContext.ts';
+import { useContentStore, useStores } from '../stores/StoreContext.ts';
 import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
 import { acceptsChild } from '../tree/treeOperations.ts';
 import ControlButton from './ControlButton.tsx';
@@ -12,7 +12,8 @@ import { addableTypes } from './nodeRegistry.ts';
 // Appends a new node of a user-chosen type to the container `parent`.
 // Disabled while a node is being edited, because saving would also persist its pending edits.
 const AddNode = observer(({ parent }: { parent: TreeNode }) => {
-    const { contentStore, editorStore } = useStores();
+    const { editorStore } = useStores();
+    const contentStore = useContentStore();
     const [picking, setPicking] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

@@ -6,7 +6,7 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { TextStyle } from '@tiptap/extension-text-style';
 import FontFamily from '@tiptap/extension-font-family';
-import { useStores } from '../stores/StoreContext.ts';
+import { useContentStore, useStores } from '../stores/StoreContext.ts';
 import { TipTapAdapter } from '../adapters/TipTapAdapter.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import { valueOf } from '../interfaces/TreeNode.ts';
@@ -15,7 +15,8 @@ import './Text.scss';
 
 const TextEditing = ({ node }: NodeComponentProps) => {
 
-    const { contentStore, formatStore } = useStores();
+    const { formatStore } = useStores();
+    const contentStore = useContentStore();
 
     const editor = useEditor({
         extensions: [StarterKit, TextAlign.configure({ types: ['heading', 'paragraph'] }), Subscript, Superscript, TextStyle, FontFamily],

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStores } from '../stores/StoreContext.ts';
+import { useContentStore, useStores } from '../stores/StoreContext.ts';
 import type { MoveKind, TreeNode } from '../interfaces/TreeNode.ts';
 import type { NodeActions } from '../interfaces/NodeActions.ts';
 
@@ -7,7 +7,8 @@ import type { NodeActions } from '../interfaces/NodeActions.ts';
 // Structural changes are saved immediately, so they are not allowed while any node is being
 // edited: saving would also persist its pending edits.
 export function useNodeActions(node: TreeNode): NodeActions {
-    const { contentStore, editorStore } = useStores();
+    const { editorStore } = useStores();
+    const contentStore = useContentStore();
     const [actionError, setActionError] = useState<string | null>(null);
 
     const isEditing = editorStore.isEditing(node.id);
