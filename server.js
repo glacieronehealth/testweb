@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js';
 import { isValidPageId } from './server/pageId.js';
+import { PageStoreError, createPage, deletePage, findReferences, listPages, renamePage } from './server/pageStore.js';
 
 const PORT = 8080;
 const PUBLIC_DIR = path.resolve('./pgd-app/dist');
@@ -101,6 +102,9 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === MODE_FILE) {
         return sendJson(res, 200, "dev");
       }
+      if (url.pathname === '/api/pages') {
+        return sendJson(res, 200, await listPages(CONTENT_DIR));
+      }
       if (url.pathname === '/api/assets') {
         return sendJson(res, 200, await listAssets(CONTENT_DIR));
       }
@@ -139,6 +143,24 @@ const server = http.createServer(async (req, res) => {
         case 'save-item':
           return await savePage(res, payload);
 
+        // Page management. Rename and delete of referenced pages need `confirm: true`;
+        // otherwise they answer 409 with the list of references.
+        case 'page-references':
+          if (!isValidPageId(payload.pageId)) return sendJson(res, 400, { error: 'Invalid pageId' });
+          return sendJson(res, 200, { references: await findReferences(CONTENT_DIR, payload.pageId) });
+
+        case 'create-page':
+          await createPage(CONTENT_DIR, payload.pageId);
+          return sendJson(res, 201, { ok: true, pageId: payload.pageId });
+
+        case 'rename-page':
+          await renamePage(CONTENT_DIR, payload.pageId, payload.newPageId, { confirm: payload.confirm === true });
+          return sendJson(res, 200, { ok: true, pageId: payload.newPageId });
+
+        case 'delete-page':
+          await deletePage(CONTENT_DIR, payload.pageId, { confirm: payload.confirm === true });
+          return sendJson(res, 200, { ok: true });
+
         default:
           return sendJson(res, 400, { error: 'Unknown action' });
       }
@@ -160,6 +182,9 @@ const server = http.createServer(async (req, res) => {
 
     sendJson(res, 404, { error: 'Endpoint not found' });
   } catch (err) {
+    if (err instanceof PageStoreError) {
+      return sendJson(res, err.status, { error: err.message, ...err.extra });
+    }
     if (err.status === 413) {
       return sendJson(res, 413, { error: 'Request body too large' });
     }

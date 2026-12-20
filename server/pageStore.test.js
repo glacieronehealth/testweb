@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { createPage, deletePage, findReferences, listPages, PageStoreError, renamePage } from './pageStore.js';
+
+let dir;
+const write = (rel, data) => fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true }).then(() => fs.writeFile(path.join(dir, rel), JSON.stringify(data)));
+const read = async (rel) => JSON.parse(await fs.readFile(path.join(dir, rel), 'utf8'));
+const exists = (rel) => fs.access(path.join(dir, rel)).then(() => true, () => false);
+const node = (extra = {}) => ({ id: 'n', type: 'section', children: [], ...extra });
+const menu = (target) => ({ id: 'm', type: 'menu', props: { items: [{ label: 'L', target }] } });
+const rejects = (promise, status) => assert.rejects(promise, (err) => err instanceof PageStoreError && err.status === status);
+
+beforeEach(async () => {
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-pages-'));
+  await write('pgd.json', { home: 'main' });
+  await write('main.json', node({ children: [menu('reports/q1')] }));
+  await write('site/default_header.json', node());
+  await write('site/default_footer.json', node());
+  await write('reports/q1.json', node());
+  await write('uploads/2026/01/a.json', { filename: 'a.jpg' });
+});
+
+afterEach(() => fs.rm(dir, { recursive: true, force: true }));
+
+describe('pageStore', () => {
+  it('lists only page documents', async () => {
+    assert.deepEqual(await listPages(dir), ['main', 'reports/q1', 'site/default_footer', 'site/default_header']);
+  });
+
+  it('creates pages, also in new folders, but never overwrites', async () => {
+    await createPage(dir, 'news/2026/a');
+    assert.equal((await read('news/2026/a.json')).type, 'section');
+    await rejects(createPage(dir, 'news/2026/a'), 409);
+    await rejects(createPage(dir, '../evil'), 400);
+    await rejects(createPage(dir, 'uploads/x'), 400);
+  });
+
+  it('reports references to a page', async () => {
+    assert.deepEqual(await findReferences(dir, 'reports/q1'), [{ source: 'main', kind: 'menu', label: 'L' }]);
+  });
+
+  it('deletes unreferenced pages and prunes empty folders', async () => {
+    await createPage(dir, 'tmp/a/b');
+    await deletePage(dir, 'tmp/a/b');
+    assert.equal(await exists('tmp'), false);
+  });
+
+  it('asks for confirmation before deleting a referenced page', async () => {
+    await assert.rejects(deletePage(dir, 'reports/q1'), (err) => err.status === 409 && err.extra.references.length === 1);
+    assert.equal(await exists('reports/q1.json'), true);
+    await deletePage(dir, 'reports/q1', { confirm: true });
+    assert.equal(await exists('reports/q1.json'), false);
+  });
+
+  it('refuses to delete pages the site config uses', async () => {
+    await rejects(deletePage(dir, 'main', { confirm: true }), 409);
+    await rejects(deletePage(dir, 'site/default_header', { confirm: true }), 409);
+  });
+
+  it('renames a page and rewrites all references', async () => {
+    await assert.rejects(renamePage(dir, 'reports/q1', 'reports/q2'), (err) => err.status === 409);
+    await renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true });
+    assert.equal(await exists('reports/q1.json'), false);
+    assert.equal(await exists('reports/q2.json'), true);
+    assert.equal((await read('main.json')).children[0].props.items[0].target, 'reports/q2');
+    assert.deepEqual(await findReferences(dir, 'reports/q1'), []);
+  });
+
+  it('updates the site config when its pages are renamed', async () => {
+    await renamePage(dir, 'main', 'start', { confirm: true });
+    assert.equal((await read('pgd.json')).home, 'start');
+    await renamePage(dir, 'site/default_header', 'head', { confirm: true });
+    assert.equal((await read('pgd.json')).defaultHeader, 'head');
+    assert.equal(await exists('site/default_header.json'), false);
+  });
+
+  it('refuses invalid renames and keeps everything intact', async () => {
+    await rejects(renamePage(dir, 'reports/q1', 'main', { confirm: true }), 409);
+    await rejects(renamePage(dir, 'reports/q1', 'con', { confirm: true }), 400);
+    await rejects(renamePage(dir, 'nope', 'other'), 404);
+    assert.equal(await exists('reports/q1.json'), true);
+  });
+
+  it('refuses to touch a damaged site config', async () => {
+    await fs.writeFile(path.join(dir, 'pgd.json'), '{oops');
+    await rejects(renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true }), 409);
+    assert.equal(await exists('reports/q1.json'), true);
+  });
+});

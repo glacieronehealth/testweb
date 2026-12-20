@@ -1,0 +1,194 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { isValidPageId } from './pageId.js';
+import {
+  effectiveSiteConfig,
+  findPageReferences,
+  findSiteReferences,
+  rewritePageReferences,
+  rewriteSiteReferences,
+} from './pageReferences.js';
+
+// Page management on the content directory: list, create, rename, delete.
+// Every page is `<id>.json`; the site config is `pgd.json`. Changes touching several files are
+// applied all-or-nothing (see applyChanges).
+
+export const SITE_FILE = 'pgd.json';
+
+export class PageStoreError extends Error {
+  constructor(status, message, extra = {}) {
+    super(message);
+    this.status = status;
+    this.extra = extra;
+  }
+}
+
+const isNode = (doc) => typeof doc?.id === 'string' && typeof doc.type === 'string';
+
+function pageFile(contentDir, pageId) {
+  return path.join(contentDir, `${pageId}.json`);
+}
+
+async function readJson(file) {
+  try {
+    return JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return undefined;
+    return null; // exists but is not valid JSON
+  }
+}
+
+const serialize = (doc) => `${JSON.stringify(doc, null, 4)}\n`;
+
+async function walk(dir, prefix, found) {
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      if (isValidPageId(rel)) await walk(path.join(dir, entry.name), rel, found);
+    } else if (entry.isFile() && entry.name.endsWith('.json')) {
+      found.push(rel.slice(0, -'.json'.length));
+    }
+  }
+}
+
+// Ids of all page documents (valid id, content is a node), sorted.
+export async function listPages(contentDir) {
+  const candidates = [];
+  await walk(contentDir, '', candidates);
+  const pages = [];
+  for (const id of candidates.filter(isValidPageId)) {
+    if (isNode(await readJson(pageFile(contentDir, id)))) pages.push(id);
+  }
+  return pages.sort();
+}
+
+async function readSiteConfig(contentDir) {
+  const config = await readJson(path.join(contentDir, SITE_FILE));
+  if (config === null) throw new PageStoreError(409, `${SITE_FILE} is damaged; fix it first`);
+  return config;
+}
+
+// Everything that refers to the page: [{ source: 'pgd.json' | pageId, kind, label? }].
+export async function findReferences(contentDir, pageId) {
+  const references = [];
+  const config = await readSiteConfig(contentDir);
+  for (const ref of findSiteReferences(config, pageId)) references.push({ source: SITE_FILE, ...ref });
+  for (const id of await listPages(contentDir)) {
+    const doc = await readJson(pageFile(contentDir, id));
+    for (const ref of findPageReferences(doc, pageId)) references.push({ source: id, ...ref });
+  }
+  return references;
+}
+
+// Writes all files to temp files first, then moves them into place. If anything fails the
+// previous state is restored. A change is { file, content } (content null = delete the file).
+async function applyChanges(changes) {
+  const done = [];
+  const tmps = [];
+  try {
+    for (const change of changes) {
+      if (change.content === null) continue;
+      await fs.mkdir(path.dirname(change.file), { recursive: true });
+      const tmp = `${change.file}.${process.pid}.tmp`;
+      tmps.push(tmp);
+      await fs.writeFile(tmp, change.content, { encoding: 'utf8', flag: 'wx' });
+    }
+    for (const change of changes) {
+      let before = null;
+      try {
+        before = await fs.readFile(change.file, 'utf8');
+      } catch (err) {
+        if (err.code !== 'ENOENT') throw err;
+      }
+      done.push({ file: change.file, before });
+      if (change.content === null) await fs.unlink(change.file);
+      else await fs.rename(`${change.file}.${process.pid}.tmp`, change.file);
+    }
+  } catch (err) {
+    for (const { file, before } of done.reverse()) {
+      if (before === null) await fs.rm(file, { force: true });
+      else await fs.writeFile(file, before, 'utf8');
+    }
+    for (const tmp of tmps) await fs.rm(tmp, { force: true });
+    throw err;
+  }
+}
+
+// Removes the page's now-empty folders (never the content directory itself).
+async function pruneEmptyFolders(contentDir, pageId) {
+  const segments = pageId.split('/').slice(0, -1);
+  while (segments.length > 0) {
+    try {
+      await fs.rmdir(path.join(contentDir, ...segments));
+    } catch {
+      return;
+    }
+    segments.pop();
+  }
+}
+
+function requireValidId(pageId) {
+  if (!isValidPageId(pageId)) throw new PageStoreError(400, 'Invalid pageId');
+}
+
+async function requireExists(contentDir, pageId) {
+  if (!isNode(await readJson(pageFile(contentDir, pageId)))) throw new PageStoreError(404, 'Unknown page');
+}
+
+export async function createPage(contentDir, pageId) {
+  requireValidId(pageId);
+  if ((await readJson(pageFile(contentDir, pageId))) !== undefined) {
+    throw new PageStoreError(409, 'Page already exists');
+  }
+  const doc = { id: randomUUID(), type: 'section', children: [] };
+  await applyChanges([{ file: pageFile(contentDir, pageId), content: serialize(doc) }]);
+}
+
+// Referenced pages need `confirm`; without it the references are reported (HTTP 409).
+function checkConfirmed(references, confirm) {
+  if (references.length > 0 && confirm !== true) {
+    throw new PageStoreError(409, 'Page is referenced', { references });
+  }
+}
+
+export async function deletePage(contentDir, pageId, { confirm = false } = {}) {
+  requireValidId(pageId);
+  await requireExists(contentDir, pageId);
+  const references = await findReferences(contentDir, pageId);
+  const site = effectiveSiteConfig(await readSiteConfig(contentDir));
+  if (Object.values(site).includes(pageId)) {
+    throw new PageStoreError(409, 'The site config uses this page; change pgd.json first', { references });
+  }
+  checkConfirmed(references, confirm);
+  await applyChanges([{ file: pageFile(contentDir, pageId), content: null }]);
+  await pruneEmptyFolders(contentDir, pageId);
+}
+
+export async function renamePage(contentDir, pageId, newPageId, { confirm = false } = {}) {
+  requireValidId(pageId);
+  requireValidId(newPageId);
+  if (pageId === newPageId) throw new PageStoreError(400, 'The new id equals the old one');
+  await requireExists(contentDir, pageId);
+  if ((await readJson(pageFile(contentDir, newPageId))) !== undefined) {
+    throw new PageStoreError(409, 'Target page already exists');
+  }
+  const references = await findReferences(contentDir, pageId);
+  checkConfirmed(references, confirm);
+
+  const changes = [];
+  const moved = rewritePageReferences(await readJson(pageFile(contentDir, pageId)), pageId, newPageId);
+  changes.push({ file: pageFile(contentDir, newPageId), content: serialize(moved) });
+  changes.push({ file: pageFile(contentDir, pageId), content: null });
+  for (const id of new Set(references.map((r) => r.source))) {
+    if (id === SITE_FILE) {
+      const config = rewriteSiteReferences(await readSiteConfig(contentDir), pageId, newPageId);
+      changes.push({ file: path.join(contentDir, SITE_FILE), content: serialize(config) });
+    } else if (id !== pageId) {
+      const doc = rewritePageReferences(await readJson(pageFile(contentDir, id)), pageId, newPageId);
+      changes.push({ file: pageFile(contentDir, id), content: serialize(doc) });
+    }
+  }
+  await applyChanges(changes);
+  await pruneEmptyFolders(contentDir, pageId);
+}
