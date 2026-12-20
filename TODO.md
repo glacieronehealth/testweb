@@ -36,9 +36,14 @@ Decided priority: multi-page before the PDF/document node, because it changes th
 6. [x] Server actions (done; UI is step 7) next to `save-item`: `create-page`, `rename-page`, `delete-page` (after a reference check), dev-only folder listing (like `/api/assets`) for the page picker and consistency checks; same hardening (validated ids, atomic writes, no overwrite on create), with tests.
 7. [x] (browser check pending; incl. 7b: page and project properties, protected `site/default_*`) Dev-mode page management UI (add, rename, delete pages; page picker; modal).
 8. [x] (browser check pending) Links in text: TipTap Link with `LinkDialog` (page picker or external address), strict `?page=<id>` format, rename/delete rewrite text links (`server/htmlLinks.js`), "Check links" in the page manager (`check-links`). Possible follow-up: sanitise hrefs at render time.
-9. Per-page title/description (`document.title`, meta tags), 404 page; optional `sitemap.xml` / pre-rendering.
+9. [x] (browser check pending) Per-page title/description in the page properties, site title/description in the project properties, `PageMeta` sets `document.title` and the meta description. Optional, later: `sitemap.xml` / pre-rendering (see backlog).
+
+(Done: 404 page.)
 
 ## Backlog
+
+- **Page picker search**: the page selects (link dialog, properties, menu) need a search/filter for sites with many pages.
+- **Render-time href sanitising**: stored text is rendered unsanitised; strip disallowed hrefs when rendering (see DESIGN.md, links in text).
 
 - **Mobile editing (dev mode)**: priority is the production rendering on phones; editing there is secondary but should offer basic capabilities (no Docker/git on such devices, so the content server must be reachable remotely). Known problems on phone-sized screens: node controls and some editor icons overflow and cannot be used (wrap/scroll the controls, smaller gaps); when scrolling long editor content the TipTap `EditorMenu` leaves the screen (maybe keep it that way, or make it sticky inside the modal body).
 

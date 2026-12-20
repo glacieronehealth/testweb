@@ -221,7 +221,9 @@ export async function renamePage(contentDir, pageId, newPageId, { confirm = fals
   await pruneEmptyFolders(contentDir, pageId);
 }
 
-const SITE_FIELDS = ['home', 'defaultHeader', 'defaultFooter'];
+const SITE_PAGE_FIELDS = ['home', 'defaultHeader', 'defaultFooter'];
+// Texts shown in the browser tab and to search engines; may be empty (= not set).
+const SITE_TEXT_FIELDS = { title: 200, description: 500 };
 
 // Sets the given site config fields (all must name existing pages); other fields of the file are kept.
 export async function saveSiteConfig(contentDir, fields) {
@@ -229,7 +231,16 @@ export async function saveSiteConfig(contentDir, fields) {
     throw new PageStoreError(400, 'Invalid site config');
   }
   const patch = {};
-  for (const key of SITE_FIELDS) {
+  for (const [key, maxLength] of Object.entries(SITE_TEXT_FIELDS)) {
+    if (!(key in fields)) continue;
+    const value = fields[key];
+    // Single-line text of bounded length
+    if (typeof value !== 'string' || value.length > maxLength || /[\u0000-\u001f\u007f]/.test(value)) {
+      throw new PageStoreError(400, `Invalid site ${key}`);
+    }
+    patch[key] = value.trim();
+  }
+  for (const key of SITE_PAGE_FIELDS) {
     if (!(key in fields)) continue;
     requireValidId(fields[key]);
     await requireExists(contentDir, fields[key]);

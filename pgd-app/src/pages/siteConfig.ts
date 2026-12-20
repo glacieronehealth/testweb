@@ -5,10 +5,16 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     home: 'main',
     defaultHeader: 'site/default_header',
     defaultFooter: 'site/default_footer',
+    title: '',
+    description: '',
 };
 
 function validId(value: unknown, fallback: string): string {
     return isValidPageId(value) ? value : fallback;
+}
+
+function text(value: unknown): string {
+    return typeof value === 'string' ? value : '';
 }
 
 // Takes over the valid fields of the parsed `pgd.json`; everything else falls back to the defaults.
@@ -18,5 +24,7 @@ export function parseSiteConfig(data: unknown): SiteConfig {
         home: validId(raw.home, DEFAULT_SITE_CONFIG.home),
         defaultHeader: validId(raw.defaultHeader, DEFAULT_SITE_CONFIG.defaultHeader),
         defaultFooter: validId(raw.defaultFooter, DEFAULT_SITE_CONFIG.defaultFooter),
+        title: text(raw.title),
+        description: text(raw.description),
     };
 }

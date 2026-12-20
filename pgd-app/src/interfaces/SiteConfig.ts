@@ -5,6 +5,9 @@ export interface SiteConfig {
     // pageIds of the documents rendered above and below every page (a page may override them).
     defaultHeader: string;
     defaultFooter: string;
+    // Name of the site and its default description; empty = not set (see pages/pageMeta.ts).
+    title: string;
+    description: string;
 }
 
 // Contract for loading the site config. Never rejects: a missing or invalid

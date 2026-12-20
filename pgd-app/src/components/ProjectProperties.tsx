@@ -9,7 +9,7 @@ interface ProjectPropertiesProps {
     onClose: () => void;
 }
 
-// Site-wide settings from `pgd.json`: the home page and the default header and footer.
+// Site-wide settings from `pgd.json`: title, default description, home page, default header and footer.
 const ProjectProperties = observer(({ onClose }: ProjectPropertiesProps) => {
     const { siteStore, pageAdminStore } = useStores();
     const [config, setConfig] = useState(siteStore.config);
@@ -35,6 +35,14 @@ const ProjectProperties = observer(({ onClose }: ProjectPropertiesProps) => {
             }
         >
             <div className="pageManager">
+                <label className="pageManagerField">
+                    <span>Site title (added to every page title)</span>
+                    <input type="text" maxLength={200} value={config.title} onChange={(event) => { setConfig({ ...config, title: event.target.value }); }} />
+                </label>
+                <label className="pageManagerField">
+                    <span>Default description (for pages without their own)</span>
+                    <textarea rows={3} maxLength={500} value={config.description} onChange={(event) => { setConfig({ ...config, description: event.target.value }); }} />
+                </label>
                 <PagePicker label="Home page" value={config.home} pages={pageAdminStore.pages} onChange={(home) => { setConfig({ ...config, home }); }} />
                 <PagePicker label="Default header" value={config.defaultHeader} pages={pageAdminStore.pages} onChange={(defaultHeader) => { setConfig({ ...config, defaultHeader }); }} />
                 <PagePicker label="Default footer" value={config.defaultFooter} pages={pageAdminStore.pages} onChange={(defaultFooter) => { setConfig({ ...config, defaultFooter }); }} />

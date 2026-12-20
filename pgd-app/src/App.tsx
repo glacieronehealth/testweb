@@ -6,6 +6,7 @@ import DevBar from './components/DevBar.tsx'
 import Footer from './components/Footer.tsx'
 import Header from './components/Header.tsx'
 import Page from './components/Page.tsx'
+import PageMeta from './components/PageMeta.tsx'
 
 function App() {
     useEffect(() => {
@@ -15,6 +16,7 @@ function App() {
 
     return  (
         <div className="app">
+            <PageMeta/>
             <DevBar/>
             <Header/>
             <main className="appMain">

@@ -93,6 +93,11 @@ describe('pageStore', () => {
     await rejects(saveSiteConfig(dir, { home: 'nope' }), 404);
     await rejects(saveSiteConfig(dir, { home: '../x' }), 400);
     await rejects(saveSiteConfig(dir, null), 400);
+    await saveSiteConfig(dir, { title: ' My site ', description: '' });
+    assert.deepEqual([(await read('pgd.json')).title, (await read('pgd.json')).description], ['My site', '']);
+    await rejects(saveSiteConfig(dir, { title: 5 }), 400);
+    await rejects(saveSiteConfig(dir, { title: 'a\nb' }), 400);
+    await rejects(saveSiteConfig(dir, { description: 'x'.repeat(501) }), 400);
     assert.equal((await read('pgd.json')).home, 'reports/q1');
   });
 
