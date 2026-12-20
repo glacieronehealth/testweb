@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative base: the app works from whatever folder index.html is served from.
+  base: './',
   plugins: [react()],
   test: {
     // Pure logic only (no DOM needed).

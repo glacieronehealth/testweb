@@ -7,7 +7,7 @@ async function failure(res: Response): Promise<Error> {
 
 export class HttpAssetRepository implements AssetRepository {
     async listAssets(): Promise<Asset[]> {
-        const res = await fetch('/api/assets');
+        const res = await fetch('api/assets');
         if (!res.ok) throw await failure(res);
         return (await res.json()) as Asset[];
     }
@@ -18,7 +18,7 @@ export class HttpAssetRepository implements AssetRepository {
         if (meta.alt) params.set('alt', meta.alt);
         if (meta.description) params.set('description', meta.description);
         if (meta.keywords?.length) params.set('keywords', meta.keywords.join(','));
-        const res = await fetch(`/api/upload?${params.toString()}`, {
+        const res = await fetch(`api/upload?${params.toString()}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/octet-stream' },
             body: file,

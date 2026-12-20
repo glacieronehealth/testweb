@@ -13,31 +13,37 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 5. [x] **Modal editing** (see "Modal editing" in DESIGN.md): `Modal` + `modalStack` (tested), text and image editors and `AssetBrowser` in modals, panel editing stays inline (live preview), backdrop clicks are ignored instead of dirty-state handling. Pending: manual check in the browser (focus trap, Escape, nested browser, phone layout, TipTap menu inside the modal).
 6. [x] **PDF placeholder in the asset browser**: `AssetBrowser` shows `src/assets/pdf-placeholder.svg` (via `<img>`) as thumbnail of `document` assets. Not reachable in the UI yet: it needs the PDF / document node (backlog).
 
-## Next: multi-page (raw sketch, to be discussed before implementation)
+## Next: multi-page (design agreed, see "Pages, ids and routing (planned)" in DESIGN.md)
 
 Decided priority: multi-page before the PDF/document node, because it changes the central interfaces (`ContentStore`, `ContentPersistence`, server API, routing); everything built before it would otherwise have to be adapted. The PDF/document node is independent and can be done in a small slice at any time (asset reference checks for delete/rename depend on multi-page).
 
-**Open design decisions**
-- **Site manifest**: one `site.json` (site title, page tree with `id`, `slug`, `title`, children = folders/sub-pages, menu flags) next to the page files. Page files stay flat and addressed by a logical `pageId` (`<pageId>.json`, existing regex, no paths) — the folder structure lives in the manifest, never in the file system, so path-traversal risks stay as they are. The current `pgd.json` would become the home page (`index`).
-- **Routing on static hosting** (no server-side rewrites on e.g. GitHub Pages): (a) hash routes `#/about` — trivial, one `index.html`, but poor for SEO and sharing; (b) History API + one generated `index.html` per route at build time (copy of the app shell into `about/index.html`, plus `404.html` fallback) — real URLs, still no runtime server; (c) full pre-rendering (static HTML with content) — best for SEO, biggest effort. Recommendation: start with (b), keep (c) open.
-- **Base path**: already a latent problem. `ContentStore.loadJson("/pgd.json")`, `ModeStore` (`/app-mode.json`) and several URLs are absolute, and relative `href`s break on nested routes. Introduce one helper based on `import.meta.env.BASE_URL` (like `assetUrl()`) and use it everywhere.
-- **Menu**: derived from the manifest (`Header` navigation, later possibly footer menus), mobile-first (collapsible). Editing the menu = editing the manifest in dev mode.
-- **Internal links**: link to a `pageId`, resolved to the current path at render time, so renaming or moving a page never breaks links. A TipTap link extension (page picker) and a link-integrity check on delete/rename.
-- **Stores**: new `SiteStore` (manifest, current page from the route) next to a `ContentStore` that loads/saves one page by id; `EditorStore` must deselect and guard unsaved edits on navigation.
-- **Server**: new actions next to `save-item`: `create-page`, `rename/move-page`, `delete-page` (after a reference check), `save-site` (manifest); same hardening (validated ids, atomic writes, no overwrite on create).
-- **Per page**: title/description (meta tags, `document.title`), 404 page for unknown routes.
+**Agreed decisions** (details in DESIGN.md): pageId = relative file path without `.json` (lowercase, validated, reserved names blocked); `pgd.json` = tiny site config (no page list), start page `main.json`; query routing (`?page=<pageId>`) behind a router abstraction; everything relative to the folder of `index.html`; menu, header and footer are ordinary content (node type / documents); links reference pageIds.
+
+**Still open**
+- **Site config format** (`pgd.json`): exact fields beyond `format` (optional version marker; no migration needed while there is no content in the wild), `title`, `home`, `defaultHeader`, `defaultFooter`.
+- **Menu node**: item shape (label, target pageId, nesting depth), mobile-first collapsible rendering, how it is edited (page picker).
+- **Page-level props** in the root node (title, description, `headerId`, `footerId`): exact names and validation.
+- **Reserved prefix**: whether the router should refuse `site/…` as a navigable page (header/footer documents are normal documents).
+- **Pre-rendering / `sitemap.xml`**: optional later build step (CI preferred over `server.js`); not needed for the first version.
+- **Router abstraction**: interface (`href(pageId)`, current pageId, navigate) so that real paths or pre-rendering can replace query routing later.
+- **Shared id validation**: `server.js` (plain JS) and the client (TS) need the same rules; keep one documented rule set and test both against the same cases.
 
 **Rough steps**
-1. Write the design into `DESIGN.md` (manifest format, routing decision, base-path helper); migrate `pgd.json` → `index` page.
-2. Base-path helper and routing; read-only multi-page rendering works in production (build generates the route files).
-3. Navigation/menu component driven by the manifest.
-4. Server actions + persistence contract for pages and manifest, with tests.
-5. Dev-mode page management UI (add, rename, move, delete pages; edit titles; modal).
-6. Internal page links in text, link integrity checks.
+1. [x] Base-path cleanup: Vite `base: './'`, relative fetch URLs (`main.json`, `app-mode.json`, `api/*`), `pgd.json` renamed to `main.json`, `ContentStore.loadPage(pageId)` replaces `loadJson(url)` (default page id `main`). Pending: manual check with `yarn dev` and via `server.js`.
+2. Page id rules (pure module + tests, mirrored in `server.js`); `PageRepository`/loader contract (a missing page, an HTML fallback with status 200 or invalid JSON → 404 page).
+3. Site config (`pgd.json`) loading with built-in defaults; `SiteStore` (config, current pageId from the router); query router; `EditorStore` deselects and guards unsaved edits on navigation.
+4. Header and footer as documents (`site/default_header`, `site/default_footer`, overridable per page by `headerId`/`footerId`), replacing the hardcoded components; built-in fallback if missing.
+5. `menu` node type (registry + `NODE_TYPES`, tests for the pure parts).
+6. Server actions next to `save-item`: `create-page`, `rename-page`, `delete-page` (after a reference check), dev-only folder listing (like `/api/assets`) for the page picker and consistency checks; same hardening (validated ids, atomic writes, no overwrite on create), with tests.
+7. Dev-mode page management UI (add, rename, delete pages; page picker; modal).
+8. Internal page links in text (TipTap link extension with page picker), link-integrity check on rename/delete.
+9. Per-page title/description (`document.title`, meta tags), 404 page; optional `sitemap.xml` / pre-rendering.
 
 ## Backlog
 
 - **Mobile editing (dev mode)**: priority is the production rendering on phones; editing there is secondary but should offer basic capabilities (no Docker/git on such devices, so the content server must be reachable remotely). Known problems on phone-sized screens: node controls and some editor icons overflow and cannot be used (wrap/scroll the controls, smaller gaps); when scrolling long editor content the TipTap `EditorMenu` leaves the screen (maybe keep it that way, or make it sticky inside the modal body).
+
+- **Hidden / draft pages** (low priority): a flag per menu entry to hide it from the menu, and a flag in the page's root props that makes the page render empty.
 
 - **Modal size**: the editing modal (`Modal.scss`, `max-width: 760px`, `max-height: 90vh`) should be somewhat larger on desktop; adjust later.
 

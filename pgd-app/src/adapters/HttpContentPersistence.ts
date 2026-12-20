@@ -3,7 +3,7 @@ import type { TreeNode } from '../interfaces/TreeNode.ts';
 
 export class HttpContentPersistence implements ContentPersistence {
     async savePage(pageId: string, root: TreeNode): Promise<void> {
-        const res = await fetch('/api/action', {
+        const res = await fetch('api/action', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'save-item', pageId, content: root }),

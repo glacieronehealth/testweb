@@ -12,7 +12,7 @@ export class ContentStore {
   error: string | null = null;
   saveError: string | null = null;
   saving = false;
-  pageId = 'pgd';
+  pageId = 'main';
   // Bumped on restore so editors re-initialise from the restored content.
   revision = 0;
   // Last loaded or saved state; cancel reverts to it.
@@ -95,17 +95,18 @@ export class ContentStore {
     this.revision++;
   }
 
-  async loadJson(url: string) {
+  // The page file is `<pageId>.json`, relative to the folder index.html is served from.
+  async loadPage(pageId: string) {
     this.loading = true;
     this.error = null;
     try {
-      const res = await fetch(url);
+      const res = await fetch(`${pageId}.json`);
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const data = (await res.json()) as TreeNode;
       runInAction(() => {
         this.root = data;
         this.snapshot = structuredClone(data);
-        this.pageId = url.split('/').pop()?.replace(/\.json$/, '') ?? this.pageId;
+        this.pageId = pageId;
         this.loading = false;
       });
     } catch (err) {

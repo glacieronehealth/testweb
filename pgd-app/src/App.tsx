@@ -8,8 +8,8 @@ import Page from './components/Page.tsx'
 
 function App() {
     useEffect(() => {
-        void rootStore.contentStore.loadJson("/pgd.json");
-        void rootStore.modeStore.loadJson("/app-mode.json");
+        void rootStore.contentStore.loadPage("main");
+        void rootStore.modeStore.loadJson("app-mode.json");
     }, []);
 
     return  (

@@ -30,7 +30,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 │
 └── pgd-app/             ← the Vite + React + TypeScript app (yarn)
     ├── public/
-    │   ├── pgd.json        ← the content file (single site, single page for now)
+    │   ├── main.json       ← the content file (single page for now; later the start page, `pgd.json` becomes the site config)
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
@@ -51,7 +51,7 @@ App commands run from `pgd-app/`. **All `yarn`/`node` invocations must run insid
 | `yarn lint` | ESLint. |
 | `yarn test` | Vitest unit tests (`src/**/*.test.ts`, node environment, pure logic only). |
 | `yarn preview` | Serves the built `dist/` locally. |
-| `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./pgd-app/dist` and `./uploads` relative to the CWD). |
+| `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./pgd-app/dist` relative to the CWD). `--component-dev[=<dir>]` makes it save into `pgd-app/public` (or `<dir>`) so that edits work with `yarn dev` (Vite proxies `/api` to it). |
 
 The build **generates** all static assets (HTML/JS/CSS). The JSON content files in `public/` are user-authored data, not build output — Vite merely copies them into `dist/`.
 
@@ -68,6 +68,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ## Documentation map
 
 - **[DESIGN.md](DESIGN.md)** — architecture: data model, rendering, MobX stores, editing UI, assets, styling, `server.js`, security notes. Read it before changing structure; update it when behaviour changes.
+- **Planned multi-page design** (pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing (planned)" in DESIGN.md. Until implemented, the app still loads the single page `public/main.json`.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
 Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through `ContentStore`; new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).
