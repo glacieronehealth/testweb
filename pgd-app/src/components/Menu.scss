@@ -8,6 +8,32 @@
   }
 }
 
+.menuBurger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #ccc;
+  }
+}
+
+// Collapsed until the burger is pressed.
+.menuPanel {
+  display: none;
+}
+
+.menuNode--expanded .menuPanel {
+  display: block;
+}
+
 .menuList {
   margin: 0;
   padding: 0;
@@ -57,6 +83,14 @@
 }
 
 @media (min-width: 640px) {
+  .menuBurger {
+    display: none;
+  }
+
+  .menuPanel {
+    display: block;
+  }
+
   // Level 0 is a row; deeper levels are dropdowns (level 2+ opens to the right).
   .menuList--level0 {
     display: flex;

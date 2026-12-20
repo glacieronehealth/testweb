@@ -1,10 +1,11 @@
 import './Menu.scss';
-import { lazy, useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useId, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import { parseMenuItems, visibleItems } from '../menu/menuItems.ts';
 import type { MenuItem } from '../menu/menuItems.ts';
+import { Menu as MenuIcon, X } from './icons.ts';
 import NodeFrame from './NodeFrame.tsx';
 
 // Loaded on demand: the editor is only needed in dev mode.
@@ -67,17 +68,25 @@ const MenuList = observer(({ items, parentKey, openKey, onOpen, level }: MenuLis
 const Menu = observer(({ node }: NodeComponentProps) => {
     const { modeStore } = useStores();
     const [openKey, setOpenKey] = useState('');
+    // Only used below 640px, where the top level collapses into a burger button.
+    const [expanded, setExpanded] = useState(false);
+    const listId = useId();
     const navRef = useRef<HTMLElement>(null);
     const items = visibleItems(parseMenuItems(node.props?.items), !modeStore.isProduction());
 
-    // Open groups close on a click elsewhere and on Escape.
+    const close = () => {
+        setOpenKey('');
+        setExpanded(false);
+    };
+
+    // Open groups and the burger menu close on a click elsewhere and on Escape.
     useEffect(() => {
-        if (openKey === '') return;
+        if (openKey === '' && !expanded) return;
         const onPointer = (event: PointerEvent) => {
-            if (!navRef.current?.contains(event.target as Node)) setOpenKey('');
+            if (!navRef.current?.contains(event.target as Node)) close();
         };
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpenKey('');
+            if (event.key === 'Escape') close();
         };
         document.addEventListener('pointerdown', onPointer);
         document.addEventListener('keydown', onKey);
@@ -85,13 +94,25 @@ const Menu = observer(({ node }: NodeComponentProps) => {
             document.removeEventListener('pointerdown', onPointer);
             document.removeEventListener('keydown', onKey);
         };
-    }, [openKey]);
+    }, [openKey, expanded]);
 
     return (
         <NodeFrame node={node} editor={<MenuEditing node={node} />}>
             {items.length > 0 ? (
-                <nav ref={navRef} className="menuNode">
-                    <MenuList items={items} parentKey="" openKey={openKey} onOpen={setOpenKey} level={0} />
+                <nav ref={navRef} className={expanded ? 'menuNode menuNode--expanded' : 'menuNode'}>
+                    <button
+                        type="button"
+                        className="menuBurger"
+                        aria-label="Menu"
+                        aria-expanded={expanded}
+                        aria-controls={listId}
+                        onClick={() => { if (expanded) close(); else setExpanded(true); }}
+                    >
+                        {expanded ? <X size={20} /> : <MenuIcon size={20} />}
+                    </button>
+                    <div id={listId} className="menuPanel">
+                        <MenuList items={items} parentKey="" openKey={openKey} onOpen={setOpenKey} level={0} />
+                    </div>
                 </nav>
             ) : (
                 !modeStore.isProduction() && <div className="menuNode menuNode--empty">Empty menu</div>

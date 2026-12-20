@@ -17,6 +17,7 @@ export {
     IndentIncrease,
     Italic,
     List,
+    Menu,
     ListOrdered,
     Pencil,
     Plus,
