@@ -12,7 +12,7 @@ Guidance for AI agents (and humans) working in this repository. Read this first.
 
 PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned out to be too tightly coupled to cloud offerings.
 
-**The project is in an early phase.** Several required features (multi-page/routing/menus, more node types, adding/moving nodes) are planned but not yet implemented. See [Known gaps](#known-gaps--planned-work).
+**The project is in an early phase.** Multi-page support (pages, routing, menus, header/footer documents) is implemented; several other features (more node types, moving nodes, …) are planned but not yet implemented. See the backlog and known gaps in [TODO.md](TODO.md).
 
 ## Repository layout
 
@@ -72,7 +72,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ## Documentation map
 
 - **[DESIGN.md](DESIGN.md)** — architecture: data model, rendering, MobX stores, editing UI, assets, styling, `server.js`, security notes. Read it before changing structure; update it when behaviour changes.
-- **Multi-page design** (partly implemented; pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md. Today the site still has one page, `public/main.json`.
+- **Multi-page design** (implemented; pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
 Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through the document's `ContentStore` (node components get it via `useContentStore()`, not `useStores()`; page, header and footer each have one); new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).

@@ -8,42 +8,24 @@
             "props": {
                 "items": [
                     {
-                        "label": "Home",
-                        "target": "main"
-                    },
-                    {
-                        "label": "Imprint",
-                        "target": "imprint"
-                    },
-                    {
-                        "label": "Other stuff",
+                        "label": "Menu",
                         "items": [
                             {
-                                "label": "Imprint again",
-                                "target": "imprint"
-                            },
-                            {
-                                "label": "Home again",
+                                "label": "Home",
                                 "target": "main"
                             },
                             {
-                                "label": "Invalid entry 1",
-                                "target": "foo"
+                                "label": "Imprint",
+                                "target": "imprint"
                             },
                             {
-                                "label": "Invalid entry 2",
-                                "target": "bar"
+                                "label": "Showcase",
+                                "target": "showcase",
+                                "hidden": true
                             }
                         ]
                     }
                 ]
-            }
-        },
-        {
-            "id": "c86c0081-7a90-437e-8372-8f210c9736f3",
-            "type": "text",
-            "props": {
-                "value": "<p>HEADER</p>"
             }
         }
     ]

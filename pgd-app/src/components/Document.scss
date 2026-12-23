@@ -1,0 +1,16 @@
+.documentNode {
+  margin: 0;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &--empty {
+    padding: 24px 8px;
+    border: 1px dashed #999;
+    text-align: center;
+    font-size: 13px;
+  }
+}

@@ -65,6 +65,12 @@ export function assetFolders(assets: Asset[]): string[] {
     return [...new Set(assets.map((asset) => `${asset.year}/${asset.month}`))].sort().reverse();
 }
 
+// Link text of a document node: the chosen label, or the file name of the asset.
+export function documentLabel(src: string, label: string): string {
+    const custom = label.trim();
+    return custom || src.slice(src.lastIndexOf('/') + 1);
+}
+
 // Text for `alt` when an asset is chosen: the most specific description available.
 export function defaultAlt(asset: Asset): string {
     return asset.alt ?? asset.description ?? asset.title ?? '';

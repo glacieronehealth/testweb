@@ -14,7 +14,7 @@
             "id": "fdd1dab5-12ff-4fcd-bb03-0217075daa75",
             "type": "text",
             "props": {
-                "value": "<h1 style=\"text-align: left;\">Hello Static Page Doctor!</h1><p style=\"text-align: left;\">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed eiusmod tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquid ex ea commodi consequat. Quis aute iure reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint obcaecat cupiditat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>"
+                "value": "<h1 style=\"text-align: left;\">Static Page Doctor</h1><p style=\"text-align: left;\">This site provides a showcase and documentation for the Static Page Doctor (PgD), an open-source project developed by the <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.ipb-halle.de\">Leibniz-Institute of Plant Biochemistry (IPB)</a> within the framework of the DAAD funded German Latin-American Centers for Infection and Epidemiology Research (<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://glacieronehealth.org\">GLACIER</a>). Websites created with the Static Page Doctor do not require databases or code execution on the server (except from plain file transmission) and can be hosted on any web server. Static Page Doctor does not require any knowledge of programming, Markdown or HTML syntax and attempts to provide user friendly WYSIWYG page design.</p><p style=\"text-align: left;\">Please keep in mind that Static Page Doctor is a new project with many features still waiting for realization. As of now, you shouldn't use Static Page Doctor for any production work.</p><p style=\"text-align: left;\">The Static Page Doctor provides a set of predefined components, which can be used to compose static web sites:</p><ul><li><p style=\"text-align: left;\">Section</p></li><li><p style=\"text-align: left;\">Text</p></li><li><p style=\"text-align: left;\">Panel</p></li><li><p style=\"text-align: left;\">Image</p></li><li><p style=\"text-align: left;\">Document (PDF)</p></li><li><p style=\"text-align: left;\">Menu</p></li></ul><p></p><h2 style=\"text-align: left;\">Panels</h2><p></p>"
             }
         },
         {
@@ -29,7 +29,7 @@
                             "id": "385e016d-9ae3-4058-bca5-6de6f0dbca79",
                             "type": "text",
                             "props": {
-                                "value": "<p style=\"text-align: center;\"><strong>TOP LEFT PANEL</strong></p>"
+                                "value": "<p style=\"text-align: center;\"><strong>TOP LEFT PANEL</strong></p><p style=\"text-align: center;\">Other components may be nested within a panel</p>"
                             }
                         }
                     ]
@@ -82,6 +82,46 @@
                     2
                 ],
                 "rows": 2
+            }
+        },
+        {
+            "id": "cc82abbf-f28e-4879-aa87-72eac197c6a9",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "b9f8ac58-6c3a-4118-b06e-637d2d46d835",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "283b53cc-d324-4026-854c-20e3bdd42e0d",
+                            "type": "text",
+                            "props": {
+                                "value": "<h2 style=\"text-align: left;\">Documents</h2><p style=\"text-align: left;\">The Static Page Doctor can make uploaded PDF documents available.</p>"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "45c9263f-b10f-46d8-8874-a94a03ef03ef",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "30aaab1c-2f85-456f-ab30-0eb5d0e8b238",
+                            "type": "document",
+                            "props": {
+                                "src": "uploads/2026/12/hello.pdf",
+                                "label": "Hello world!"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    3,
+                    1
+                ],
+                "rows": 1
             }
         }
     ]

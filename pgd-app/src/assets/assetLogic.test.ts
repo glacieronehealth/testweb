@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Asset } from '../interfaces/Asset.ts';
-import { acceptFor, assetFolders, assetUrl, defaultAlt, filterAssets, parseKeywords, uploadProblem } from './assetLogic.ts';
+import { acceptFor, assetFolders, assetUrl, defaultAlt, documentLabel, filterAssets, parseKeywords, uploadProblem } from './assetLogic.ts';
 
 const asset = (overrides: Partial<Asset>): Asset => ({
     path: 'uploads/2026/12/a.jpg', filename: 'a.jpg', kind: 'image', year: '2026', month: '12', ...overrides,
@@ -71,5 +71,13 @@ describe('parseKeywords / acceptFor', () => {
 
     it('lists the extensions of a kind', () => {
         expect(acceptFor('document')).toBe('.pdf');
+    });
+});
+
+describe('documentLabel', () => {
+    it('uses the label, or the file name if the label is empty or blank', () => {
+        expect(documentLabel('uploads/2026/12/plan.pdf', 'Our plan')).toBe('Our plan');
+        expect(documentLabel('uploads/2026/12/plan.pdf', '  ')).toBe('plan.pdf');
+        expect(documentLabel('plan.pdf', '')).toBe('plan.pdf');
     });
 });
