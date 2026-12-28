@@ -81,21 +81,6 @@ function parseArgs(args) {
     });
 }
 
-
-// Target directory for saved page JSON files.
-//   (default) / --dev        -> sped-app/dist
-//   --component-dev          -> sped-app/public
-//   --component-dev=<dir>    -> <dir>
-/*
-function resolveContentDir(args) {
-  const flag = args.find((a) => a === '--dev' || a === '--component-dev' || a.startsWith('--component-dev='));
-  if (!flag || flag === '--dev') return SITE_DIR;
-  const dir = flag.slice('--component-dev='.length);
-  return path.resolve(dir || './sped-app/public');
-}
-*/
-//const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
-
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',

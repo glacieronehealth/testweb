@@ -5,7 +5,7 @@ Any steps requiring `yarn` and possibly also `node` should be executed in a dock
 The project is a Vite (React) application for authoring static websites. All page content — text blocks, images, tables, lists, and other design elements — is stored in JSON files that the React components read and render at runtime. Content is thus fully decoupled from component code.
 
 # Render mode
-The app's render mode is controlled by the value in `public/app-mode.json`:
+The app's render mode is controlled by the value in `app-mode.json` in the content directory (`public/`, or `showcase/` when `VITE_PUBLIC_DIR=showcase`):
 
 * `"production"` (default) — All controls for modifying page content are disabled. The app renders as a purely static site.
 * `"dev"` — Editing controls are visible and interactive, allowing content to be changed directly in the browser.
@@ -25,11 +25,15 @@ You may want to set the `APP_MODE` environment variable to `dev` to see the comp
 
     yarn build           # output → `dist/`
 
+The content set copied into `dist/` is `public/` (minimal template) by default. Set `VITE_PUBLIC_DIR=showcase` to build the showcase/documentation site instead (this is what `.github/workflows/showcase.yml` does for GitHub Pages). `yarn dev` honours the variable too.
+
 ## 3. Content editing
-After building, start the content-editing server. It lives in the repository root (one level above `sped-app/`) and **must be started from there**, because it resolves `./sped-app/dist` and `./uploads` relative to the current directory:
+After building, start the content-editing server. It lives in the repository root (one level above `sped-app/`) and **must be started from there**, because its directory options are resolved relative to the current directory:
 
     cd ..               # repository root
-    node server.js      # listens on port 8080
+    node server.js --site=sped-app/dist --content=sped-app/dist   # listens on localhost:8080
+
+`--site` is the directory served, `--content` the directory pages and assets are read from and saved to (both default to `./docs`). Further options: `--host` (listen on all interfaces, trusted networks only), `--port=<port>`, `--help`. During component development, run `yarn dev` in `sped-app/` and the server with e.g. `--content=sped-app/public` (or `sped-app/showcase`); Vite proxies `/api` to it.
 
 The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files.
 

@@ -21,7 +21,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   build:
     runs-on: ubuntu-latest
     steps:
@@ -33,11 +32,17 @@ jobs:
           node-version: 24
       - name: enable corepack
         run: corepack enable
-      - name: activate yarn 
+      - name: activate yarn
         run: corepack prepare yarn@1.22.22 --activate
       - name: install and build showcase
-        run: cd sped-app && yarn install && yarn build
-        env: VITE_PUBLIC_DIR=./showcase
+        working-directory: sped-app
+        run: yarn install --frozen-lockfile && yarn build
+        env:
+          VITE_PUBLIC_DIR: showcase
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./sped-app/dist
 
   deploy:
     environment:
@@ -48,11 +53,6 @@ jobs:
     steps:
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          # Upload entire repository
-          path: './sped-app/dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

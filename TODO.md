@@ -6,7 +6,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 
 ## Next
 
-- **Publishing and distribution** (in preparation, see the backlog group below): showcase/documentation content set for GitHub Pages (the header menu already links to a `showcase` page that does not exist yet), minimal setup for users.
+- **Publishing and distribution** (in preparation, see the backlog group below): the showcase content set (`sped-app/showcase`) and the GitHub Pages workflow exist; still open: user documentation pages in the showcase, minimal setup for users.
 - **Browser check pending**: the `document` node (add, choose/upload a PDF, link text, opens according to the browser's PDF setting).
 
 ## Backlog
@@ -44,7 +44,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 
 ### Publishing and distribution
 
-- **Showcase and documentation**: a separate content set (JSON documents, uploads) for GitHub Pages, next to the user templates. Idea: select the content directory by environment variable (`publicDir` in `vite.config.ts`); `predev`/`prebuild` currently write `public/app-mode.json`, so that would have to move too (e.g. a small Vite plugin emitting it into `dist`). The base path stays relative (`./`), which already works from a sub-directory.
+- **Showcase and documentation**: `sped-app/showcase` (selected via `VITE_PUBLIC_DIR`, deployed by `.github/workflows/showcase.yml`) needs the actual user documentation pages. Check that the workflow runs on GitHub (Pages source must be set to "GitHub Actions"). `app-mode.json` is still written by `predev`/`prebuild` into the content set; a Vite plugin emitting it into `dist` would remove that.
 - **Distribution package**: only `server.js`, `server/` and `sped-app/dist`; decide between a script in the repository and CI.
 - **Pre-rendering / `sitemap.xml`** (undecided): optional later build step, CI preferred over `server.js`; the publishing approach has to be decided first. Without it crawlers that do not run JavaScript only see the static `index.html` title and no per-page description.
 

@@ -30,7 +30,8 @@ SPEd was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turne
 ├── Dockerfile           ← Dockerfile for the node:24 container
 │
 └── sped-app/            ← the Vite + React + TypeScript app (yarn)
-    ├── public/
+    ├── showcase/           ← content set of the showcase/documentation site (same layout as public/ plus pages/); deployed to GitHub Pages by .github/workflows/showcase.yml
+    ├── public/             ← minimal template for a new site (default content set)
     │   ├── main.json       ← the start page (content file)
     │   ├── sped.json       ← site config (`home`, `defaultHeader`, `defaultFooter`)
     │   ├── site/           ← default_header.json, default_footer.json (header/footer documents)
@@ -50,21 +51,21 @@ App commands run from `sped-app/`. **All `yarn`/`node` invocations must run insi
 
 | Command | Effect |
 |---|---|
-| `yarn dev` | Vite dev server (HMR), default port 5173. `predev` writes `public/app-mode.json` = `$APP_MODE`, default `production`. |
-| `yarn build` | `tsc -b && vite build` → `dist/`. `prebuild` always writes `app-mode.json` = `"production"`. |
+| `yarn dev` | Vite dev server (HMR), default port 5173. `predev` writes `app-mode.json` = `$APP_MODE` (default `production`) into the content set (`public/`, or `$VITE_PUBLIC_DIR`, e.g. `VITE_PUBLIC_DIR=showcase yarn dev`). |
+| `yarn build` | `tsc -b && vite build` → `dist/`. `prebuild` always writes `app-mode.json` = `"production"` (into `$VITE_PUBLIC_DIR`, default `public`). `VITE_PUBLIC_DIR=showcase yarn build` builds the showcase content set. |
 | `yarn lint` | ESLint. |
 | `yarn test` | Vitest unit tests (`src/**/*.test.ts`, node environment, pure logic only). |
 | `yarn preview` | Serves the built `dist/` locally. |
-| `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./sped-app/dist` relative to the CWD). `--component-dev[=<dir>]` makes it save into `sped-app/public` (or `<dir>`) so that edits work with `yarn dev` (Vite proxies `/api` to it). |
+| `node server.js` | Content-editing server, port 8080. **Run from the repo root**; paths of the options are resolved against the CWD. `--site=<dir>` (default `./docs`) is the directory served (normally `sped-app/dist`), `--content=<dir>` (default `./docs`) the directory pages/assets are read from and saved to (e.g. `sped-app/public` or `sped-app/showcase` together with `yarn dev`, Vite proxies `/api` to it). Also `--host` (listen on 0.0.0.0, trusted networks only), `--port=<port>`, `--help`. Example: `node server.js --site=sped-app/dist --content=sped-app/dist`. |
 
-The build **generates** all static assets (HTML/JS/CSS). The JSON content files in `public/` are user-authored data, not build output — Vite merely copies them into `dist/`.
+The build **generates** all static assets (HTML/JS/CSS). The JSON content files in `public/` and `showcase/` are user-authored data, not build output — Vite merely copies them into `dist/`.
 
 ## The three modes
 
 | Mode | Meaning | How to start |
 |---|---|---|
 | **component development** | Develop/debug React components | `yarn dev` — optionally `APP_MODE=dev yarn dev` to also see the editing controls; unset/`production` shows the static layout. |
-| **dev** (content editing) | Use the running site to edit the JSON content | `yarn build`, then `node server.js` (server forces the mode to `dev`). |
+| **dev** (content editing) | Use the running site to edit the JSON content | `yarn build`, then `node server.js --site=… --content=…` (server forces the mode to `dev`). |
 | **production** | React purely renders the static content, no editing UI | `yarn build`, serve `dist/` with any plain web server (GitHub Pages is a target; any other webserver works). |
 
 The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows the editing controls, `"production"` renders without them. End users never edit this file manually — it is set by the build scripts (`APP_MODE`) or overridden by `server.js`.
@@ -75,7 +76,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 - **Multi-page design** (implemented; pageId = file path, `sped.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
-Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through the document's `ContentStore` (node components get it via `useContentStore()`, not `useStores()`; page, header and footer each have one); new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).
+Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through the document's `ContentStore` (node components get it via `useContentStore()`, not `useStores()`; page, header and footer each have one); new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `localhost` unless `--host` is given (then `0.0.0.0`, trusted networks only).
 
 ## Docker & security policy
 
