@@ -1,0 +1,58 @@
+{
+    "id": "0a2164bf-3d78-40f5-bc35-3041c3dd6714",
+    "type": "section",
+    "children": [
+        {
+            "id": "86372cac-ca3b-4e68-8108-b6edfd43e2cc",
+            "type": "text",
+            "props": {
+                "value": "<h1 style=\"text-align: left;\">Videos</h1><p style=\"text-align: left;\"></p>"
+            }
+        },
+        {
+            "id": "1e727553-95ac-4bdd-aa22-f44098f19e28",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "b6a6b993-5c64-446c-94c6-29e802d6be56",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "b00f6eed-21e6-4cc3-9aa1-74cb5432aec0",
+                            "type": "text",
+                            "props": {
+                                "value": "<p style=\"text-align: left;\">You can embed MPEG or WEBM videos in your static web pages. The Static Page Editor supports uploading those videos via browser interface. Upload size is currently limited to 10 MByte.</p>",
+                                "style": {
+                                    "padding": "s"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "d84cec69-efcd-4933-9611-b673d5d765b7",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "34423ed3-92e6-41fe-8f5d-88b7af48f9bd",
+                            "type": "video",
+                            "props": {
+                                "src": "uploads/2026/12/Saale_river_weir.mp4",
+                                "style": {
+                                    "bg": "dark"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    1,
+                    1
+                ],
+                "rows": 1
+            }
+        }
+    ]
+}

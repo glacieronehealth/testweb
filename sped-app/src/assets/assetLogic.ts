@@ -12,7 +12,7 @@ export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 // Mirrors the allow-list of the server (assetStore.js), which is the authority; this only gives early feedback.
 const EXTENSIONS: Record<AssetKind, string[]> = {
     image: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg'],
-    video: ['.mp4', '.mpeg'],
+    video: ['.mp4', '.webm', '.mpeg'],
     document: ['.pdf'],
 };
 

@@ -95,6 +95,7 @@ const MIME = {
   '.avif': 'image/avif',
   '.mp4': 'video/mp4',
   '.mpeg': 'video/mpeg',
+  '.webm': 'video/webm',
   '.pdf': 'application/pdf',
 };
 
@@ -179,7 +180,21 @@ const server = http.createServer(async (req, res) => {
         if (st.isDirectory()) filePath = path.join(filePath, 'index.html');
         const content = await fs.readFile(filePath);
         const ext = path.extname(filePath).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME[ext] ?? 'application/octet-stream' });
+        const headers = { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Accept-Ranges': 'bytes' };
+        // Single byte range only: browsers (Safari in particular) need it to play and seek videos.
+        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+        if (range && (range[1] || range[2])) {
+          const size = content.length;
+          const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+          const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+          if (start > end || start >= size) {
+            res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+            return res.end();
+          }
+          res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+          return res.end(content.subarray(start, end + 1));
+        }
+        res.writeHead(200, headers);
         return res.end(content);
       } catch {
         return sendJson(res, 404, { error: 'Not found' });

@@ -25,6 +25,7 @@ const KINDS = {
   '.svg': 'image',
   '.mp4': 'video',
   '.mpeg': 'video',
+  '.webm': 'video',
   '.pdf': 'document',
 };
 

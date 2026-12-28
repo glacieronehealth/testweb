@@ -1,0 +1,56 @@
+{
+    "id": "c4a7a9a4-7d3d-4f18-8afe-80c410c17484",
+    "type": "section",
+    "children": [
+        {
+            "id": "4dca7989-c5fd-41d2-8148-186128ed0ecd",
+            "type": "text",
+            "props": {
+                "value": "<h1>Documents</h1><p></p>"
+            }
+        },
+        {
+            "id": "4a8e3650-777d-40c9-9a8f-424b92df6310",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "12270c0b-f697-427a-be83-67d5c3a786eb",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "17b17bb6-665e-46e3-acbd-88536addd32e",
+                            "type": "text",
+                            "props": {
+                                "value": "<p style=\"text-align: left;\">PDF documents can be offered for downloading. Clicking on the document link will trigger the browsers default action. Depending on your settings, the document will be downloaded or either opened in the browser or in a dedicated program. Please test it with the small document in the next panel.</p>",
+                                "style": {
+                                    "padding": "s"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "607a75a8-3f92-4f39-96b9-03a197cb631d",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "a21b76b2-7539-41db-b392-504563e022b9",
+                            "type": "document",
+                            "props": {
+                                "src": "uploads/2026/12/hello.pdf",
+                                "label": "Hello_world.pdf"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    1,
+                    1
+                ],
+                "rows": 1
+            }
+        }
+    ]
+}

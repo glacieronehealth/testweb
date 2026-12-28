@@ -8,7 +8,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 
 ### Content and nodes
 
-- **Video node**: render mp4/mpeg assets (kind `video`) in production, with a selector limited to videos. Larger files than the 10 MB upload limit still have to be placed manually.
+- **Video, later**: poster image, optional autoplay/loop/muted flags; videos larger than the 10 MB upload limit still have to be placed manually.
 - **Document node, later**: file size/type next to the link; other types like docx, xlsx, zip are deliberately not allowed yet.
 - **Styling options, remaining**: background images, panel row height, borders, more colours/steps if needed; palette colours for text spans in TipTap (separate job; custom mark storing a palette name, not a hex value); optional free colour (`<input type="color">`) later. Basic options (background, text colour, padding, margin, vertical position) are done, see DESIGN.md (Styling).
 - **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).

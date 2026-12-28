@@ -20,7 +20,16 @@
                             },
                             {
                                 "label": "Showcase",
-                                "target": "pages/showcase"
+                                "items": [
+                                    {
+                                        "label": "Videos",
+                                        "target": "pages/videos"
+                                    },
+                                    {
+                                        "label": "Documents",
+                                        "target": "pages/documents"
+                                    }
+                                ]
                             }
                         ]
                     }
