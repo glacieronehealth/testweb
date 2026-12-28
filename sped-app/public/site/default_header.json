@@ -13,15 +13,6 @@
                             {
                                 "label": "Home",
                                 "target": "main"
-                            },
-                            {
-                                "label": "Imprint",
-                                "target": "imprint"
-                            },
-                            {
-                                "label": "Showcase",
-                                "target": "showcase",
-                                "hidden": true
                             }
                         ]
                     }

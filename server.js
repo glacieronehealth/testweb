@@ -12,21 +12,89 @@ import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js
 import { isValidPageId } from './server/pageId.js';
 import { PageStoreError, createPage, deletePage, findBrokenReferences, findReferences, listPages, renamePage, saveSiteConfig } from './server/pageStore.js';
 
-const PORT = 8080;
-const PUBLIC_DIR = path.resolve('./sped-app/dist');
+var CONTENT_DIR = path.resolve('./docs');
+var HOST = 'localhost';
+var PORT = 8080;
+var SITE_DIR = path.resolve('./docs');
 const MODE_FILE = '/app-mode.json';
+
+function printHelp() {
+    console.log("Server program to create and modify static web pages.\n\n"
+        + "Usage: server.js [OPTIONS]\n\n"
+        + "OPTIONS\n"
+        + "  --content=DIR\n"
+        + "    Read and write content data from / to the given directory DIR.\n"
+        + "    Use this to update the project documentation or templates during\n"
+        + "    component development. Defaults to './docs'.\n\n"
+        + "  --help\n"
+        + "    Print this help text\n\n"
+        + "  --host\n"
+        + "    Listen on global address (0.0.0.0) instead of localhost.\n\n"
+        + "  --port=PORT\n"
+        + "    Listen on given port.\n\n"
+        + "  --site=DIR\n"
+        + "    Serve content (assets, components, etc.) from given directory DIR.\n"
+        + "    Defaults to './docs'. Specify DIR relative to the repository root!\n\n\n"
+        + "COPYRIGHT\n\n"
+        + "   Copyright (c) 2026 Leibniz Institut of Plant Biochemistry (IPB)\n\n"
+        + "   Licensed under the Apache License, Version 2.0 (the \"License\");\n"
+        + "   you may not use this file except in compliance with the License.\n"
+        + "   You may obtain a copy of the License at\n\n"
+        + "       http://www.apache.org/licenses/LICENSE-2.0\n\n"
+        + "   Unless required by applicable law or agreed to in writing, software\n"
+        + "   distributed under the License is distributed on an \"AS IS\" BASIS,\n"
+        + "   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n"
+        + "   See the License for the specific language governing permissions and\n"
+        + "   limitations under the License.\n"
+    );
+}
+
+function parseArgs(args) {
+    args.forEach(arg => {
+        var p;
+        switch(arg.split('=')[0]) {
+            case '--content' :
+                p=arg.split('=').slice(1).join('=');
+                CONTENT_DIR=path.resolve(p);
+                break;
+            case '--help' :
+                printHelp();
+                process.exit(0);
+            case '--host' : 
+                HOST='0.0.0.0';
+                break;
+            case '--port' :
+                PORT=parseInt(arg.split('=')[1]) || 0;
+                if ((PORT < 1025) || (PORT > 65535)) {
+                    console.log("Invalid port number");
+                    process.exit(1);
+                }
+                break;
+            case '--site' :
+                p=arg.split('=').slice(1).join('=');
+                SITE_DIR=path.resolve(p);
+                break;
+            default: 
+                console.log("Unrecognized commandline switch. Use '--help' for help.");
+                process.exit(1);
+        }
+    });
+}
+
 
 // Target directory for saved page JSON files.
 //   (default) / --dev        -> sped-app/dist
 //   --component-dev          -> sped-app/public
 //   --component-dev=<dir>    -> <dir>
+/*
 function resolveContentDir(args) {
   const flag = args.find((a) => a === '--dev' || a === '--component-dev' || a.startsWith('--component-dev='));
-  if (!flag || flag === '--dev') return PUBLIC_DIR;
+  if (!flag || flag === '--dev') return SITE_DIR;
   const dir = flag.slice('--component-dev='.length);
   return path.resolve(dir || './sped-app/public');
 }
-const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
+*/
+//const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -104,7 +172,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
 
-    // 1. GET <path> -> load static file from PUBLIC_DIR
+    // 1. GET <path> -> load static file from SITE_DIR
     if (req.method === 'GET') {
       if (url.pathname === MODE_FILE) {
         return sendJson(res, 200, "dev");
@@ -115,7 +183,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/assets') {
         return sendJson(res, 200, await listAssets(CONTENT_DIR));
       }
-      const target = safeJoin(PUBLIC_DIR, url.pathname === '/' ? 'index.html' : url.pathname);
+      const target = safeJoin(SITE_DIR, url.pathname === '/' ? 'index.html' : url.pathname);
       if (!target) {
         return sendJson(res, 403, { error: 'Forbidden' });
       }
@@ -212,6 +280,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Listening on http://0.0.0.0:${PORT}`);
+parseArgs(process.argv.slice(2));
+
+server.listen(PORT, HOST, () => {
+  console.log(`Listening on http://${HOST}:${PORT}`);
 });

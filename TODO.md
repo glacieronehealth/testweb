@@ -51,4 +51,3 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 ## Known gaps
 
 - The root node cannot be deleted (intentional for now); `ModeStore.loadJson` only logs fetch errors and stays in production mode.
-- `server.js` binds `0.0.0.0` — only run it in trusted networks.

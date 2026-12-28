@@ -1,0 +1,13 @@
+{
+    "id": "39a42484-3822-4b24-8336-067f9e18ef0b",
+    "type": "section",
+    "children": [
+        {
+            "id": "2c8def6b-f033-409d-b6fc-0f5b4fc1fcba",
+            "type": "text",
+            "props": {
+                "value": "<p>FOOTER</p>"
+            }
+        }
+    ]
+}

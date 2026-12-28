@@ -68,7 +68,7 @@ Editors (text, image, asset browser) are shown in a modal above the page instead
 
 ## server.js (content-editing server)
 
-Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root. `server.js` (repo root) is the entry point with the routes; reusable logic lives in `server/` (`assetStore.js`, `pageId.js`, `pageStore.js`, `pageReferences.js`, `htmlLinks.js`, each with a `*.test.js`, run with `node --test server/`). New server modules go there, not into the repo root. The content directory is `sped-app/dist` by default; `--component-dev` (or `--component-dev=<dir>`) uses `sped-app/public` (or `<dir>`) instead, so saves work during `yarn dev`:
+Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root. `server.js` (repo root) is the entry point with the routes; reusable logic lives in `server/` (`assetStore.js`, `pageId.js`, `pageStore.js`, `pageReferences.js`, `htmlLinks.js`, each with a `*.test.js`, run with `node --test server/`). New server modules go there, not into the repo root. The content directory is `./docs` by default; `--site=<dir>`, `--content=<dir> override this setting. The latter is especially interesting in conjunction with `yarn dev` during component development. Further options to `server.js` include `--help` to print a help text, `--host` to listen globally instead of localhost, and `--port=<port>` to modify the listening port. The `--host` option must be used in trusted network environments only!
 
 | Route | Behavior |
 |---|---|
@@ -81,7 +81,7 @@ Plain Node (`node:http`), zero dependencies, port 8080, run from the repo root. 
 | `POST /api/action` `save-site-config {config}` | Sets `home`, `defaultHeader`, `defaultFooter` (each must be a valid id of an existing page; as well as `title` (≤ 200) and `description` (≤ 500), single-line text; unknown fields in the file are kept; atomic write; damaged file → 409). |
 | `POST /api/upload?name=…&title=…&alt=…&description=…&keywords=a,b` | Raw bytes, ≤ 10 MB → `<content dir>/uploads/YYYY/MM/` (UTC month) plus sidecar `<stem>.json`. Name is sanitised, only allow-listed extensions (no content check; the user is trusted), never overwrites (file or sidecar exists → 409), bad name/type → 400. |
 
-Built-in hardening: request-body size limits, path checks, no-overwrite uploads. The server binds `0.0.0.0` — do not expose it beyond trusted networks.
+Built-in hardening: request-body size limits, path checks, no-overwrite uploads.
 
 ## Security notes
 - Production = pure static files → minimal attack surface, hostable anywhere.

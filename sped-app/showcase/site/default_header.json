@@ -1,0 +1,31 @@
+{
+    "id": "6a1ecad6-e085-47d2-ba2b-2e5aaecb5005",
+    "type": "section",
+    "children": [
+        {
+            "id": "b3f1c1e2-6d0a-4c7e-9a52-1f0e8d4a7c11",
+            "type": "menu",
+            "props": {
+                "items": [
+                    {
+                        "label": "Menu",
+                        "items": [
+                            {
+                                "label": "Home",
+                                "target": "main"
+                            },
+                            {
+                                "label": "Imprint",
+                                "target": "pages/imprint"
+                            },
+                            {
+                                "label": "Showcase",
+                                "target": "pages/showcase"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}
