@@ -12,10 +12,10 @@ import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js
 import { isValidPageId } from './server/pageId.js';
 import { PageStoreError, createPage, deletePage, findBrokenReferences, findReferences, listPages, renamePage, saveSiteConfig } from './server/pageStore.js';
 
-var CONTENT_DIR = path.resolve('./docs');
+var CONTENT_DIR = path.resolve('./sped-app/dist');
 var HOST = 'localhost';
 var PORT = 8080;
-var SITE_DIR = path.resolve('./docs');
+var SITE_DIR = path.resolve('./sped-app/dist');
 const MODE_FILE = '/app-mode.json';
 
 function printHelp() {
@@ -25,7 +25,7 @@ function printHelp() {
         + "  --content=DIR\n"
         + "    Read and write content data from / to the given directory DIR.\n"
         + "    Use this to update the project documentation or templates during\n"
-        + "    component development. Defaults to './docs'.\n\n"
+        + "    component development. Defaults to './sped-app/dist'.\n\n"
         + "  --help\n"
         + "    Print this help text\n\n"
         + "  --host\n"
@@ -34,7 +34,7 @@ function printHelp() {
         + "    Listen on given port.\n\n"
         + "  --site=DIR\n"
         + "    Serve content (assets, components, etc.) from given directory DIR.\n"
-        + "    Defaults to './docs'. Specify DIR relative to the repository root!\n\n\n"
+        + "    Defaults to './sped-app/dist'. Specify DIR relative to the repository root!\n\n\n"
         + "COPYRIGHT\n\n"
         + "   Copyright (c) 2026 Leibniz Institut of Plant Biochemistry (IPB)\n\n"
         + "   Licensed under the Apache License, Version 2.0 (the \"License\");\n"

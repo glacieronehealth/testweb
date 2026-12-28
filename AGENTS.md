@@ -56,7 +56,7 @@ App commands run from `sped-app/`. **All `yarn`/`node` invocations must run insi
 | `yarn lint` | ESLint. |
 | `yarn test` | Vitest unit tests (`src/**/*.test.ts`, node environment, pure logic only). |
 | `yarn preview` | Serves the built `dist/` locally. |
-| `node server.js` | Content-editing server, port 8080. **Run from the repo root**; paths of the options are resolved against the CWD. `--site=<dir>` (default `./docs`) is the directory served (normally `sped-app/dist`), `--content=<dir>` (default `./docs`) the directory pages/assets are read from and saved to (e.g. `sped-app/public` or `sped-app/showcase` together with `yarn dev`, Vite proxies `/api` to it). Also `--host` (listen on 0.0.0.0, trusted networks only), `--port=<port>`, `--help`. Example: `node server.js --site=sped-app/dist --content=sped-app/dist`. |
+| `node server.js` | Content-editing server, port 8080. **Run from the repo root**; paths of the options are resolved against the CWD. `--site=<dir>` (default `./sped-app/dist`) is the directory served (normally `sped-app/dist`), `--content=<dir>` (default `./sped-app/dist`) the directory pages/assets are read from and saved to (e.g. `sped-app/public` or `sped-app/showcase` together with `yarn dev`, Vite proxies `/api` to it). Also `--host` (listen on 0.0.0.0, trusted networks only), `--port=<port>`, `--help`. Example: `node server.js --site=sped-app/dist --content=sped-app/dist`. |
 
 The build **generates** all static assets (HTML/JS/CSS). The JSON content files in `public/` and `showcase/` are user-authored data, not build output — Vite merely copies them into `dist/`.
 

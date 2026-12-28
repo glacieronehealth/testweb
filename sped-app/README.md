@@ -31,9 +31,9 @@ The content set copied into `dist/` is `public/` (minimal template) by default. 
 After building, start the content-editing server. It lives in the repository root (one level above `sped-app/`) and **must be started from there**, because its directory options are resolved relative to the current directory:
 
     cd ..               # repository root
-    node server.js --site=sped-app/dist --content=sped-app/dist   # listens on localhost:8080
+    node server.js      # serves and edits sped-app/dist; listens on localhost:8080
 
-`--site` is the directory served, `--content` the directory pages and assets are read from and saved to (both default to `./docs`). Further options: `--host` (listen on all interfaces, trusted networks only), `--port=<port>`, `--help`. During component development, run `yarn dev` in `sped-app/` and the server with e.g. `--content=sped-app/public` (or `sped-app/showcase`); Vite proxies `/api` to it.
+`--site` is the directory served, `--content` the directory pages and assets are read from and saved to (both default to `./sped-app/dist`, so a plain `node server.js` is enough for editing the built site). Further options: `--host` (listen on all interfaces, trusted networks only), `--port=<port>`, `--help`. During component development, run `yarn dev` in `sped-app/` and the server with e.g. `--content=sped-app/public` (or `sped-app/showcase`); Vite proxies `/api` to it.
 
 The script automatically sets the render mode to "dev" so the editing UI is available in the browser. As you interact with the site, your changes are written back to the underlying JSON files.
 
