@@ -1,0 +1,47 @@
+// Mobile first: label above the control; side by side from the panel breakpoint.
+.nodeStyle {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.nodeStyle__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.nodeStyle__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nodeStyle__swatch {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #999;
+  border-radius: 4px;
+  background: #fff;
+  color: #444;
+  font-weight: bold;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: #06c;
+    outline: 2px solid #06c;
+  }
+}
+
+@media (min-width: 640px) {
+  .nodeStyle__row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .nodeStyle__label {
+    flex: 0 0 14em;
+  }
+}

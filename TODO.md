@@ -4,18 +4,13 @@ Open work and decisions. Architecture is in [DESIGN.md](DESIGN.md), rules in [AG
 
 After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) must pass; update DESIGN.md/AGENTS.md if behaviour changes.
 
-## Next
-
-- **Publishing and distribution** (in preparation, see the backlog group below): the showcase content set (`sped-app/showcase`) and the GitHub Pages workflow exist; still open: user documentation pages in the showcase, minimal setup for users.
-- **Browser check pending**: the `document` node (add, choose/upload a PDF, link text, opens according to the browser's PDF setting).
-
 ## Backlog
 
 ### Content and nodes
 
 - **Video node**: render mp4/mpeg assets (kind `video`) in production, with a selector limited to videos. Larger files than the 10 MB upload limit still have to be placed manually.
 - **Document node, later**: file size/type next to the link; other types like docx, xlsx, zip are deliberately not allowed yet.
-- **Styling options** (per node, stored in `props`, mobile-first): backgrounds of sections/containers, panels and text; text colour; vertical text position (top / centre / bottom); panel row height; more to be collected. Needs a design for how props map to CSS (e.g. a shared style editor and CSS variables) without hardcoding in components.
+- **Styling options, remaining**: background images, panel row height, borders, more colours/steps if needed; palette colours for text spans in TipTap (separate job; custom mark storing a palette name, not a hex value); optional free colour (`<input type="color">`) later. Basic options (background, text colour, padding, margin, vertical position) are done, see DESIGN.md (Styling).
 - **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).
 - **Panels**: no moving of nodes between cells other than indent/outdent, no per-row ratios. Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - A newly added text node does not enter edit mode automatically (consider opening the modal on add).
@@ -44,7 +39,7 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 
 ### Publishing and distribution
 
-- **Showcase and documentation**: `sped-app/showcase` (selected via `VITE_PUBLIC_DIR`, deployed by `.github/workflows/showcase.yml`) needs the actual user documentation pages. Check that the workflow runs on GitHub (Pages source must be set to "GitHub Actions"). `app-mode.json` is still written by `predev`/`prebuild` into the content set; a Vite plugin emitting it into `dist` would remove that.
+- **Showcase and documentation**: `sped-app/showcase` (selected via `VITE_PUBLIC_DIR`, deployed by `.github/workflows/showcase.yml`) needs the actual user documentation pages. `app-mode.json` is still written by `predev`/`prebuild` into the content set; a Vite plugin emitting it into `dist` would remove that.
 - **Distribution package**: only `server.js`, `server/` and `sped-app/dist`; decide between a script in the repository and CI.
 - **Pre-rendering / `sitemap.xml`** (undecided): optional later build step, CI preferred over `server.js`; the publishing approach has to be decided first. Without it crawlers that do not run JavaScript only see the static `index.html` title and no per-page description.
 

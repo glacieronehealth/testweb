@@ -12,6 +12,35 @@
   position: relative;
 }
 
+// Node styling (src/style/nodeStyle.ts): the custom properties are set inline by NodeFrame.
+// The doubled class beats the dev/edit tints, so the author sees the real result.
+.node.node--bg {
+  background-color: var(--node-bg);
+}
+
+.node.node--color {
+  color: var(--node-color);
+
+  h1,
+  h2 {
+    color: inherit;
+  }
+}
+
+.node.node--padding {
+  padding: var(--node-padding);
+}
+
+.node.node--margin {
+  margin-block: var(--node-margin);
+}
+
+.node.node--valign {
+  display: flex;
+  flex-direction: column;
+  justify-content: var(--node-valign);
+}
+
 // Containers only group other nodes; they must stay distinguishable from their children.
 .node--container {
   background-color: transparent;

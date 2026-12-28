@@ -6,8 +6,8 @@
  * Browser based management of static web pages.
  */
 import './NodeFrame.scss';
-import { Fragment, Suspense } from 'react';
-import type { ReactNode } from 'react';
+import { Fragment, Suspense, lazy } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStores } from '../stores/StoreContext.ts';
 import { useNodeActions } from '../hooks/useNodeActions.ts';
@@ -15,7 +15,12 @@ import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
 import NodeControls from './NodeControls.tsx';
 import ControlButton from './ControlButton.tsx';
 import Modal from './Modal.tsx';
+import { styleOptionsFor } from './nodeRegistry.ts';
+import { parseNodeStyle, styleAttributes } from '../style/nodeStyle.ts';
 import { CONTROL_ICON_SIZE, Save, X } from './icons.ts';
+
+// Dev-only, so it is split out of the production bundle.
+const NodeStyleEditing = lazy(() => import('./NodeStyleEditing.tsx'));
 
 interface NodeFrameProps extends NodeComponentProps {
     // The read-only rendering of the node (used in all modes).
@@ -34,17 +39,30 @@ const NodeFrame = observer(({ node, children, editor, container = false, present
     const { modeStore } = useStores();
     const actions = useNodeActions(node);
 
+    const styleOptions = styleOptionsFor(node.type);
+    const { classNames, vars } = styleAttributes(parseNodeStyle(node.props?.style));
+    const styleVars = vars as CSSProperties;
+    const canEdit = editor !== undefined || styleOptions.length > 0;
+
     const frameClass = (modifier?: string) =>
-        ['node', container && 'node--container', modifier].filter(Boolean).join(' ');
+        ['node', container && 'node--container', modifier, ...classNames].filter(Boolean).join(' ');
 
     if (modeStore.isProduction()) {
-        return <div className={frameClass()}>{children}</div>;
+        return <div className={frameClass()} style={styleVars}>{children}</div>;
     }
 
-    if (actions.isEditing && editor && presentation === 'modal') {
+    // The node's own editor (if any) followed by the style options.
+    const editing = (
+        <Fragment key={`${node.id}-${String(actions.revision)}`}>
+            {editor}
+            {styleOptions.length > 0 && <NodeStyleEditing node={node} options={styleOptions} />}
+        </Fragment>
+    );
+
+    if (actions.isEditing && canEdit && presentation === 'modal') {
         // The content stays visible behind the modal and follows the edits live.
         return (
-            <div className={frameClass('node--editing')}>
+            <div className={frameClass('node--editing')} style={styleVars}>
                 {children}
                 <Modal
                     title={`Edit ${node.type}`}
@@ -58,18 +76,18 @@ const NodeFrame = observer(({ node, children, editor, container = false, present
                     }
                 >
                     <Suspense fallback={<span>Loading…</span>}>
-                        <Fragment key={`${node.id}-${String(actions.revision)}`}>{editor}</Fragment>
+                        {editing}
                     </Suspense>
                 </Modal>
             </div>
         );
     }
 
-    if (actions.isEditing && editor) {
+    if (actions.isEditing && canEdit) {
         return (
-            <div className={frameClass('node--editing')}>
+            <div className={frameClass('node--editing')} style={styleVars}>
                 <Suspense fallback={children}>
-                    <Fragment key={`${node.id}-${String(actions.revision)}`}>{editor}</Fragment>
+                    {editing}
                 </Suspense>
                 <NodeControls actions={actions} canEdit />
             </div>
@@ -77,9 +95,9 @@ const NodeFrame = observer(({ node, children, editor, container = false, present
     }
 
     return (
-        <div className={frameClass('node--dev')}>
+        <div className={frameClass('node--dev')} style={styleVars}>
             {children}
-            <NodeControls actions={actions} canEdit={editor !== undefined} />
+            <NodeControls actions={actions} canEdit={canEdit} />
         </div>
     );
 });

@@ -9,6 +9,7 @@ import type { ComponentType } from 'react';
 import { NODE_TYPES } from '../interfaces/TreeNode.ts';
 import type { NodeType } from '../interfaces/TreeNode.ts';
 import type { NodeComponentProps } from '../interfaces/NodeComponentProps.ts';
+import type { StyleOption } from '../style/nodeStyle.ts';
 
 // Maps node types to their components. Components register themselves in
 // registerNodeTypes.ts, so this module does not depend on any concrete component
@@ -18,12 +19,18 @@ interface NodeTypeInfo {
     component: ComponentType<NodeComponentProps>;
     // Shown to the user when choosing which component to add.
     label: string;
+    // The style options offered in the editor (see style/nodeStyle.ts); none if omitted.
+    styleOptions?: readonly StyleOption[];
 }
 
 const registry = new Map<NodeType, NodeTypeInfo>();
 
 export function registerNodeType(type: NodeType, info: NodeTypeInfo): void {
     registry.set(type, info);
+}
+
+export function styleOptionsFor(type: NodeType): readonly StyleOption[] {
+    return registry.get(type)?.styleOptions ?? [];
 }
 
 // Undefined for types without a dedicated component yet.

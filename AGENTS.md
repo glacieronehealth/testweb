@@ -38,6 +38,7 @@ SPEd was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turne
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
         ├── components/    ← one component per node type, shared NodeFrame/NodeControls, nodeRegistry, page frame (Header/Footer)
+        ├── style/         ← pure node styling logic (palette, spacing, props → CSS variables) + unit tests
         ├── interfaces/    ← shared contracts (TreeNode, NodeComponentProps, NodeActions, ContentPersistence, PageRepository, SiteConfig/SiteRepository, EditorAdapter)
         ├── hooks/         ← shared React hooks (useNodeActions)
         ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests

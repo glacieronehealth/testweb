@@ -6,10 +6,10 @@ export default defineConfig({
   // Relative base: the app works from whatever folder index.html is served from.
   base: './',
   build: {
-    outDir: process.env.VITE_OUT_DIR || 'dist',
+    outDir: process.env.VITE_OUT_DIR ?? 'dist',
     emptyOutDir: true,
   },
-  publicDir: process.env.VITE_PUBLIC_DIR || 'public',
+  publicDir: process.env.VITE_PUBLIC_DIR ?? 'public',
   plugins: [react()],
   test: {
     // Pure logic only (no DOM needed).

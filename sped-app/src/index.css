@@ -17,6 +17,29 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  /* Node styling palette (src/style/nodeStyle.ts): --pal-<name> and its matching text colour --pal-<name>-on */
+  --pal-light: #f4f3ec;
+  --pal-light-on: #08060d;
+  --pal-muted: #e5e4e7;
+  --pal-muted-on: #08060d;
+  --pal-accent: #aa3bff;
+  --pal-accent-on: #fff;
+  --pal-accent-soft: #efe0ff;
+  --pal-accent-soft-on: #08060d;
+  --pal-dark: #16171d;
+  --pal-dark-on: #f3f4f6;
+  --pal-warning: #ffe9a8;
+  --pal-warning-on: #08060d;
+  --pal-success: #d4f4dd;
+  --pal-success-on: #08060d;
+
+  /* Spacing steps for node padding and margin; the largest step is smaller on phones */
+  --space-none: 0;
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
@@ -43,12 +66,32 @@
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
     --social-bg: rgba(47, 48, 58, 0.5);
+    --pal-light: #1f2028;
+    --pal-light-on: #f3f4f6;
+    --pal-muted: #2e303a;
+    --pal-muted-on: #f3f4f6;
+    --pal-accent: #c084fc;
+    --pal-accent-on: #16171d;
+    --pal-accent-soft: #3a2a52;
+    --pal-accent-soft-on: #f3f4f6;
+    --pal-dark: #000;
+    --pal-warning: #5a4300;
+    --pal-warning-on: #f3f4f6;
+    --pal-success: #1d4a2c;
+    --pal-success-on: #f3f4f6;
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
   }
 
   #social .button-icon {
     filter: invert(1) brightness(2);
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --space-l: 2rem;
+    --space-xl: 4rem;
   }
 }
 
