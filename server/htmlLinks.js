@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 // Page links inside the HTML of text nodes (TipTap output): `<a href="?page=<id>">`.
 // Only the href attribute of real start tags is looked at. Tags are found with a quote-aware pattern and
 // attributes are consumed one after the other, so text that merely looks like a link (e.g. `href="?page=x"`

@@ -1,9 +1,16 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 import { isValidPageId } from './pageId.js';
 import { pageLinkTargets, rewritePageLinks } from './htmlLinks.js';
 
 // Where pages are referenced, and rewriting those references. Pure functions on parsed JSON.
 // Only structured fields count (exact matches, nothing is guessed):
-//   - site config (`pgd.json`): home, defaultHeader, defaultFooter (absent = the default applies)
+//   - site config (`sped.json`): home, defaultHeader, defaultFooter (absent = the default applies)
 //   - page root props: headerId, footerId
 //   - menu nodes: props.items[].target (nested through items[].items)
 //   - text nodes: page links `<a href="?page=<id>">` in props.value (see htmlLinks.js)

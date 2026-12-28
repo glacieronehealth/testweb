@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -12,10 +19,10 @@ import {
 } from './pageReferences.js';
 
 // Page management on the content directory: list, create, rename, delete.
-// Every page is `<id>.json`; the site config is `pgd.json`. Changes touching several files are
+// Every page is `<id>.json`; the site config is `sped.json`. Changes touching several files are
 // applied all-or-nothing (see applyChanges).
 
-export const SITE_FILE = 'pgd.json';
+export const SITE_FILE = 'sped.json';
 
 // The standard header and footer documents keep their ids, whatever the site config says.
 export const PROTECTED_PAGES = ['site/default_header', 'site/default_footer'];
@@ -73,7 +80,7 @@ async function readSiteConfig(contentDir) {
   return config;
 }
 
-// Everything that refers to the page: [{ source: 'pgd.json' | pageId, kind, label? }].
+// Everything that refers to the page: [{ source: 'sped.json' | pageId, kind, label? }].
 export async function findReferences(contentDir, pageId) {
   const references = [];
   const config = await readSiteConfig(contentDir);
@@ -185,7 +192,7 @@ export async function deletePage(contentDir, pageId, { confirm = false } = {}) {
   const references = await findReferences(contentDir, pageId);
   const site = effectiveSiteConfig(await readSiteConfig(contentDir));
   if (Object.values(site).includes(pageId)) {
-    throw new PageStoreError(409, 'The site config uses this page; change pgd.json first', { references });
+    throw new PageStoreError(409, 'The site config uses this page; change sped.json first', { references });
   }
   checkConfirmed(references, confirm);
   await applyChanges([{ file: pageFile(contentDir, pageId), content: null }]);

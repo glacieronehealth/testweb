@@ -1,16 +1,16 @@
-# AGENTS.md — Static Page Doctor (PgD)
+# AGENTS.md — Static Page Editor (SPEd)
 
 Guidance for AI agents (and humans) working in this repository. Read this first.
 
 ## What this project is
 
-**Static Page Doctor** is a browser-based editor (CMS) for **static websites**.
+**Static Page Editor** is a browser-based editor (CMS) for **static websites**.
 
 - **Content lives in JSON files.** All page content (text blocks, images, tables, …) is data, never hardcoded in components.
 - **React renders the content.** Vite builds the static site; the React app loads the JSON and renders it in the browser.
 - **Editor and site are the same codebase.** In dev mode the components show editing controls; in production they render as a plain static site with no server-side runtime — a deliberately small attack surface.
 
-PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned out to be too tightly coupled to cloud offerings.
+SPEd was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned out to be too tightly coupled to cloud offerings.
 
 **The project is in an early phase.** Multi-page support (pages, routing, menus, header/footer documents) is implemented; several other features (more node types, moving nodes, …) are planned but not yet implemented. See the backlog and known gaps in [TODO.md](TODO.md).
 
@@ -29,10 +29,10 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 ├── run.sh               ← provides a shell in a node:24 container to run the project (all but production mode)
 ├── Dockerfile           ← Dockerfile for the node:24 container
 │
-└── pgd-app/             ← the Vite + React + TypeScript app (yarn)
+└── sped-app/            ← the Vite + React + TypeScript app (yarn)
     ├── public/
     │   ├── main.json       ← the start page (content file)
-    │   ├── pgd.json        ← site config (`home`, `defaultHeader`, `defaultFooter`)
+    │   ├── sped.json       ← site config (`home`, `defaultHeader`, `defaultFooter`)
     │   ├── site/           ← default_header.json, default_footer.json (header/footer documents)
     │   └── app-mode.json   ← render mode: "production" | "dev" (raw JSON string)
     └── src/
@@ -46,7 +46,7 @@ PgD was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turned
 
 ## Commands (yarn)
 
-App commands run from `pgd-app/`. **All `yarn`/`node` invocations must run inside the Docker container** (supply-chain safety — see [Docker & security](#docker--security-policy)).
+App commands run from `sped-app/`. **All `yarn`/`node` invocations must run inside the Docker container** (supply-chain safety — see [Docker & security](#docker--security-policy)).
 
 | Command | Effect |
 |---|---|
@@ -55,7 +55,7 @@ App commands run from `pgd-app/`. **All `yarn`/`node` invocations must run insid
 | `yarn lint` | ESLint. |
 | `yarn test` | Vitest unit tests (`src/**/*.test.ts`, node environment, pure logic only). |
 | `yarn preview` | Serves the built `dist/` locally. |
-| `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./pgd-app/dist` relative to the CWD). `--component-dev[=<dir>]` makes it save into `pgd-app/public` (or `<dir>`) so that edits work with `yarn dev` (Vite proxies `/api` to it). |
+| `node server.js` | Content-editing server, port 8080. **Run from the repo root** (`server.js` resolves `./sped-app/dist` relative to the CWD). `--component-dev[=<dir>]` makes it save into `sped-app/public` (or `<dir>`) so that edits work with `yarn dev` (Vite proxies `/api` to it). |
 
 The build **generates** all static assets (HTML/JS/CSS). The JSON content files in `public/` are user-authored data, not build output — Vite merely copies them into `dist/`.
 
@@ -72,7 +72,7 @@ The mode is read from `app-mode.json` by `ModeStore` at startup: `"dev"` shows t
 ## Documentation map
 
 - **[DESIGN.md](DESIGN.md)** — architecture: data model, rendering, MobX stores, editing UI, assets, styling, `server.js`, security notes. Read it before changing structure; update it when behaviour changes.
-- **Multi-page design** (implemented; pageId = file path, `pgd.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md.
+- **Multi-page design** (implemented; pageId = file path, `sped.json` as site config, `main.json` as start page, query routing, relative base path): see "Pages, ids and routing" in DESIGN.md.
 - **[TODO.md](TODO.md)** — current plan, backlog and known gaps. Tick off / remove items when done and record the outcome in DESIGN.md.
 
 Key invariants (details in DESIGN.md): node components receive only `{ node }` and **must be wrapped with `observer`**; all content mutations go through the document's `ContentStore` (node components get it via `useContentStore()`, not `useStores()`; page, header and footer each have one); new node types are added via the registry (`registerNodeTypes.ts`) + `NODE_TYPES`; icons only via `src/components/icons.ts`; CSS is **mobile-first** (hard requirement); `server.js` runs from the repo root and binds `0.0.0.0` (trusted networks only).
@@ -98,6 +98,6 @@ Key invariants (details in DESIGN.md): node components receive only `{ node }` a
 
 ## Pointers
 
-- App README: `pgd-app/README.md`
-- Vite config: `pgd-app/vite.config.ts` (note `ALLOWED_HOSTS` support for container access)
-- ESLint config: `pgd-app/eslint.config.js`
+- App README: `sped-app/README.md`
+- Vite config: `sped-app/vite.config.ts` (note `ALLOWED_HOSTS` support for container access)
+- ESLint config: `sped-app/eslint.config.js`

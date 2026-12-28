@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -6,18 +13,18 @@ import { isValidPageId } from './server/pageId.js';
 import { PageStoreError, createPage, deletePage, findBrokenReferences, findReferences, listPages, renamePage, saveSiteConfig } from './server/pageStore.js';
 
 const PORT = 8080;
-const PUBLIC_DIR = path.resolve('./pgd-app/dist');
+const PUBLIC_DIR = path.resolve('./sped-app/dist');
 const MODE_FILE = '/app-mode.json';
 
 // Target directory for saved page JSON files.
-//   (default) / --dev        -> pgd-app/dist
-//   --component-dev          -> pgd-app/public
+//   (default) / --dev        -> sped-app/dist
+//   --component-dev          -> sped-app/public
 //   --component-dev=<dir>    -> <dir>
 function resolveContentDir(args) {
   const flag = args.find((a) => a === '--dev' || a === '--component-dev' || a.startsWith('--component-dev='));
   if (!flag || flag === '--dev') return PUBLIC_DIR;
   const dir = flag.slice('--component-dev='.length);
-  return path.resolve(dir || './pgd-app/public');
+  return path.resolve(dir || './sped-app/public');
 }
 const CONTENT_DIR = resolveContentDir(process.argv.slice(2));
 

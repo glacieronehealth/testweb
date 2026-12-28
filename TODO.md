@@ -1,4 +1,4 @@
-# TODO.md — Static Page Doctor (PgD)
+# TODO.md — Static Page Editor (SPEd)
 
 Open work and decisions. Architecture is in [DESIGN.md](DESIGN.md), rules in [AGENTS.md](AGENTS.md). Remove items when done; record the outcome in DESIGN.md.
 
@@ -45,12 +45,8 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 ### Publishing and distribution
 
 - **Showcase and documentation**: a separate content set (JSON documents, uploads) for GitHub Pages, next to the user templates. Idea: select the content directory by environment variable (`publicDir` in `vite.config.ts`); `predev`/`prebuild` currently write `public/app-mode.json`, so that would have to move too (e.g. a small Vite plugin emitting it into `dist`). The base path stays relative (`./`), which already works from a sub-directory.
-- **Distribution package**: only `server.js`, `server/` and `pgd-app/dist`; decide between a script in the repository and CI.
+- **Distribution package**: only `server.js`, `server/` and `sped-app/dist`; decide between a script in the repository and CI.
 - **Pre-rendering / `sitemap.xml`** (undecided): optional later build step, CI preferred over `server.js`; the publishing approach has to be decided first. Without it crawlers that do not run JavaScript only see the static `index.html` title and no per-page description.
-
-### Project housekeeping
-
-- **Licensing**: the repository is Apache-2.0 (`LICENSE`). Add SPDX identifiers (`SPDX-License-Identifier: Apache-2.0`) or the traditional boilerplate headers to all source files; consider a `NOTICE` file and a license check in lint.
 
 ## Known gaps
 

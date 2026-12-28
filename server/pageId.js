@@ -1,4 +1,11 @@
-// Page id rules. Keep in sync with pgd-app/src/pages/pageId.ts; both are tested
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
+// Page id rules. Keep in sync with sped-app/src/pages/pageId.ts; both are tested
 // against shared/pageIdCases.json (see "Pages, ids and routing" in DESIGN.md).
 
 export const MAX_SEGMENT_LENGTH = 64;
@@ -10,7 +17,7 @@ const SEGMENT_REGEX = /^[a-z0-9][a-z0-9_-]*$/;
 const WINDOWS_DEVICE_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
 // Names of our own files and folders next to the pages (checked for the first segment only).
-const RESERVED_TOP_LEVEL = new Set(['uploads', 'assets', 'api', 'pgd', 'app-mode', 'index', 'favicon']);
+const RESERVED_TOP_LEVEL = new Set(['uploads', 'assets', 'api', 'sped', 'app-mode', 'index', 'favicon']);
 
 /** A page id is a relative file path without `.json`, e.g. `business_reports/2026/q1`. */
 export function isValidPageId(id) {

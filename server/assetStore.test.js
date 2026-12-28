@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -33,7 +40,7 @@ describe('listAssets', () => {
   let dir;
 
   before(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-assets-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sped-assets-'));
     const may = path.join(dir, 'uploads', '2026', '05');
     const dec = path.join(dir, 'uploads', '2026', '12');
     await fs.mkdir(may, { recursive: true });
@@ -99,7 +106,7 @@ describe('storeAsset', () => {
   const now = new Date('2026-03-05T12:00:00Z');
 
   before(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-store-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sped-store-'));
   });
 
   after(async () => {

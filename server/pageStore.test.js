@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: 2026 Leibniz-Institut f. Pflanzenbiochemie
+ *
+ * Static Page Editor
+ * Browser based management of static web pages.
+ */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -14,8 +21,8 @@ const menu = (target) => ({ id: 'm', type: 'menu', props: { items: [{ label: 'L'
 const rejects = (promise, status) => assert.rejects(promise, (err) => err instanceof PageStoreError && err.status === status);
 
 beforeEach(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pgd-pages-'));
-  await write('pgd.json', { home: 'main' });
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sped-pages-'));
+  await write('sped.json', { home: 'main' });
   await write('main.json', node({ children: [menu('reports/q1')] }));
   await write('site/default_header.json', node());
   await write('site/default_footer.json', node());
@@ -70,7 +77,7 @@ describe('pageStore', () => {
 
   it('updates the site config when the home page is renamed', async () => {
     await renamePage(dir, 'main', 'start', { confirm: true });
-    assert.equal((await read('pgd.json')).home, 'start');
+    assert.equal((await read('sped.json')).home, 'start');
   });
 
   it('refuses invalid renames and keeps everything intact', async () => {
@@ -87,18 +94,18 @@ describe('pageStore', () => {
   });
 
   it('saves site config fields that name existing pages and keeps other fields', async () => {
-    await write('pgd.json', { home: 'main', title: 'Keep me' });
+    await write('sped.json', { home: 'main', title: 'Keep me' });
     await saveSiteConfig(dir, { home: 'reports/q1', defaultHeader: 'site/default_header', ignored: 'x' });
-    assert.deepEqual(await read('pgd.json'), { home: 'reports/q1', title: 'Keep me', defaultHeader: 'site/default_header' });
+    assert.deepEqual(await read('sped.json'), { home: 'reports/q1', title: 'Keep me', defaultHeader: 'site/default_header' });
     await rejects(saveSiteConfig(dir, { home: 'nope' }), 404);
     await rejects(saveSiteConfig(dir, { home: '../x' }), 400);
     await rejects(saveSiteConfig(dir, null), 400);
     await saveSiteConfig(dir, { title: ' My site ', description: '' });
-    assert.deepEqual([(await read('pgd.json')).title, (await read('pgd.json')).description], ['My site', '']);
+    assert.deepEqual([(await read('sped.json')).title, (await read('sped.json')).description], ['My site', '']);
     await rejects(saveSiteConfig(dir, { title: 5 }), 400);
     await rejects(saveSiteConfig(dir, { title: 'a\nb' }), 400);
     await rejects(saveSiteConfig(dir, { description: 'x'.repeat(501) }), 400);
-    assert.equal((await read('pgd.json')).home, 'reports/q1');
+    assert.equal((await read('sped.json')).home, 'reports/q1');
   });
 
   it('reports references to missing pages', async () => {
@@ -111,7 +118,7 @@ describe('pageStore', () => {
   });
 
   it('refuses to touch a damaged site config', async () => {
-    await fs.writeFile(path.join(dir, 'pgd.json'), '{oops');
+    await fs.writeFile(path.join(dir, 'sped.json'), '{oops');
     await rejects(renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true }), 409);
     assert.equal(await exists('reports/q1.json'), true);
   });

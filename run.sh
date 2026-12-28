@@ -10,7 +10,7 @@ docker run -ti --workdir /app \
     --publish "8080:8080" \
     --publish "5173:5173" \
     --rm \
-    --name PgD \
+    --name SPEd \
     --user `id -u` \
     glacieronehealth:24 bash
 
