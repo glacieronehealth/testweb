@@ -2,7 +2,23 @@
 
 Open work and decisions. Architecture is in [DESIGN.md](DESIGN.md), rules in [AGENTS.md](AGENTS.md). Remove items when done; record the outcome in DESIGN.md.
 
-After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) must pass; update DESIGN.md/AGENTS.md if behaviour changes.
+After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) must pass; update DESIGN.md/AGENTS.md if behaviour changes. Server steps additionally: `node --test server/`.
+
+## I18N / translations (in progress)
+
+Design and decisions: [DESIGN.md](DESIGN.md), section "I18N / translations". Decided: per-page pointer (`translationBundle`), `LangSelect` node (type `langselect`), bundle = `code → pageId` object with a `.i18n` id, `save-bundle` upserts, the node is allowed anywhere (no frame-only logic), layout rules are recommendations only (no path parsing in code).
+
+Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside the container), plus `node --test server/` for server steps; update DESIGN.md (remove the "not yet implemented" marker, add the server routes to the table) and AGENTS.md (layout) as items land:
+
+- [ ] Bundle id rule: `src/pages/bundleId.ts` + `server/bundleId.js` (valid pageId + `.i18n` suffix; each with tests).
+- [ ] Site config: `languages` / `defaultLanguage` (lenient parsing) in `pages/siteConfig.ts`, `pages/languageNames.ts` (pure, tested), `SiteStore` exposes them; `save-site-config` accepts and validates the fields.
+- [ ] `I18nStore` (composed in `RootStore`): pointer → fetch bundle (lenient) → entries; `refresh()`.
+- [ ] `LangSelect.tsx` + registry (`NODE_TYPES`, `registerNodeTypes.ts`): production `<select>` (≥ 2 entries, full-reload navigation); `pageMeta.ts` sets `<html lang>`.
+- [ ] Server: `save-bundle` (upsert, validate, atomic write) + `GET /api/bundles`; reference kinds `translation` (bundle entry values) and `translationBundle` (dangling pointer) in rename/delete/check-links; rewrite entry values on rename.
+- [ ] `ProjectProperties`: *Languages* section (code + name rows, default-language select, add/remove).
+- [ ] `PageProperties`: *Translations* section (add set / link existing via datalist / rows of language + `PagePicker` / save bundle + pointer / `I18nStore.refresh()`).
+- [ ] Showcase: a two-language example (content set only).
+- [ ] Finish: DESIGN.md marker + routes table, AGENTS.md layout, remove this section.
 
 ## Backlog
 
@@ -13,7 +29,6 @@ After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) 
 - **Styling options, remaining**: background images, panel row height, borders, more colours/steps if needed; optional free colour (`<input type="color">`) as an extra swatch (the stored value could then be a palette name or a hex value). Done: background, text colour, padding, vertical margin, vertical position (see DESIGN.md, Styling). Known limits: contrast of free colour combinations is the author's responsibility; valign only shows where the node is taller than its content (e.g. panel cells).
 - **Text colour in TipTap (spans)**: separate job from node styling. Use the same palette: a small custom mark storing a palette name (class or `var(--pal-<name>)`), not the official Color extension with hex `style` values, so themes and dark mode keep working. Needs a palette button in `EditorMenu` and an `EditorAdapter` method.
 - **Tabbed panel node** (new): 2..n tabs, switched by pointer click. Open points: editing UX for adding/removing/renaming/reordering tabs (like `MenuEditing`); content per tab as `cell` children (like `panel`, so the tree operations and `Container` can be reused); accessibility (`role="tablist"`/`tab`/`tabpanel`, arrow keys); mobile-first layout (scrollable or stacked tab row on phones); whether the active tab is reflected in the URL (probably not); how dev mode shows all tabs for editing. Add via the registry + `NODE_TYPES`, declare `styleOptions`; implement after the style mechanism (done) so tab colours can reuse the palette.
-- **I18N / translations** (new): optional list of translations in the page's root props (e.g. `translations: [{ lang, pageId }]`); when non-empty, a small language select is shown (page frame, e.g. in the header; probably a menu-like component or part of the page frame). Simplest variant: translations are links to other pages (pageIds), so routing, page admin and reference checks (`pageReferences`: rename/delete must also rewrite/report translation targets) keep working. Open points: per-language header/footer and menu (`headerId`/`footerId` already exist per page); `lang` attribute on `<html>`; whether translations must be mutual (a page listing its siblings, kept in sync by hand); editing UI (in `PageProperties`, with `PagePicker`); fallback when a translation page does not exist; language names (display name per entry vs. built-in list); `hreflang` for crawlers only matters with pre-rendering.
 - **Indent action**: no situation found where `indent` is usable; kept for now, re-evaluate whether it makes sense (or under which rules it should apply).
 - **Panels**: no moving of nodes between cells other than indent/outdent, no per-row ratios. Drag and drop for moving nodes is a possible later addition (the store operations stay the same).
 - A newly added text node does not enter edit mode automatically (consider opening the modal on add).
