@@ -1,0 +1,31 @@
+{
+    "valid": [
+        "main.i18n",
+        "a.i18n",
+        "a-b_c.i18n",
+        "site/default_header.i18n",
+        "business_reports/2026/q1.i18n",
+        "docs/index.i18n"
+    ],
+    "invalid": [
+        "",
+        "main",
+        "i18n",
+        "a/i18n",
+        ".i18n",
+        "a/.i18n",
+        "main.i18",
+        "main.I18N",
+        "main..i18n",
+        "main .i18n",
+        "main.i18n.json",
+        "main.i18n.i18n",
+        "Main.i18n",
+        "con.i18n",
+        "nul/i18n.i18n",
+        "uploads.i18n",
+        "uploads/2026.i18n",
+        "api.i18n",
+        "sped.i18n"
+    ]
+}

@@ -10,7 +10,7 @@ Design and decisions: [DESIGN.md](DESIGN.md), section "I18N / translations". Dec
 
 Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside the container), plus `node --test server/` for server steps; update DESIGN.md (remove the "not yet implemented" marker, add the server routes to the table) and AGENTS.md (layout) as items land:
 
-- [ ] Bundle id rule: `src/pages/bundleId.ts` + `server/bundleId.js` (valid pageId + `.i18n` suffix; each with tests).
+- [x] Bundle id rule: `src/pages/bundleId.ts` + `server/bundleId.js` (valid pageId + `.i18n` suffix; each with tests).
 - [ ] Site config: `languages` / `defaultLanguage` (lenient parsing) in `pages/siteConfig.ts`, `pages/languageNames.ts` (pure, tested), `SiteStore` exposes them; `save-site-config` accepts and validates the fields.
 - [ ] `I18nStore` (composed in `RootStore`): pointer → fetch bundle (lenient) → entries; `refresh()`.
 - [ ] `LangSelect.tsx` + registry (`NODE_TYPES`, `registerNodeTypes.ts`): production `<select>` (≥ 2 entries, full-reload navigation); `pageMeta.ts` sets `<html lang>`.
