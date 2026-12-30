@@ -5,6 +5,9 @@
  * Static Page Editor
  * Browser based management of static web pages.
  */
+import type { LanguageCode } from './LanguageCode.ts';
+
+
 // Site-wide settings from `sped.json`: tiny on purpose, no page list (see DESIGN.md).
 export interface SiteConfig {
     // pageId of the start page.
@@ -15,6 +18,8 @@ export interface SiteConfig {
     // Name of the site and its default description; empty = not set (see pages/pageMeta.ts).
     title: string;
     description: string;
+    defaultLanguage: string;
+    languages: LanguageCode[];
 }
 
 // Contract for loading the site config. Never rejects: a missing or invalid
