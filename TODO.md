@@ -12,7 +12,7 @@ Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside th
 
 - [x] Bundle id rule: `src/pages/bundleId.ts` + `server/bundleId.js` (valid pageId + `.i18n` suffix; each with tests).
 - [x] Site config: `languages: [{ code, label? }]` (damaged entries dropped individually) / `defaultLanguage` (must name a kept code, else both are ignored) in `pages/siteConfig.ts` + `pages/languageNames.ts` (pure, tested), `SiteStore` exposes them via `config`; `save-site-config` accepts and validates the fields (rejects damaged entries; the resulting `defaultLanguage` must name a configured code).
-- [ ] `I18nStore` (composed in `RootStore`): pointer → fetch bundle (lenient) → entries; `refresh()`.
+- [x] `I18nStore` (composed in `RootStore`): pointer → fetch bundle (lenient) → entries; `refresh()`.
 - [ ] `LangSelect.tsx` + registry (`NODE_TYPES`, `registerNodeTypes.ts`): production `<select>` (≥ 2 entries, full-reload navigation); `pageMeta.ts` sets `<html lang>`.
 - [ ] Server: `save-bundle` (upsert, validate, atomic write) + `GET /api/bundles`; reference kinds `translation` (bundle entry values) and `translationBundle` (dangling pointer) in rename/delete/check-links; rewrite entry values on rename.
 - [ ] `ProjectProperties`: *Languages* section (code + name rows, default-language select, add/remove).

@@ -33,8 +33,10 @@ export const LANGUAGE_NAMES: Record<string, string> = {
     zh: '中文',
 };
 
-// The display name of a language: its label, else the built-in name for the code, else the code itself.
-export function languageName(language: Language): string {
-    if (language.label) return language.label;
-    return LANGUAGE_NAMES[language.code] ?? language.code;
+// The display name of a language code: the label the site configured for it,
+// else the built-in name, else the code itself.
+export function languageName(code: string, siteLanguages: Language[] = []): string {
+    const site = siteLanguages.find((language) => language.code === code);
+    if (site?.label) return site.label;
+    return LANGUAGE_NAMES[code] ?? code;
 }

@@ -12,6 +12,8 @@ import { FormattingStore } from './FormattingStore';
 import { AssetStore } from './AssetStore';
 import { SiteStore } from './SiteStore';
 import { PageAdminStore } from './PageAdminStore';
+import { I18nStore } from './I18nStore';
+import { HttpBundleRepository } from '../adapters/HttpBundleRepository.ts';
 import { frameIds } from '../pages/pageFrame.ts';
 
 export class RootStore {
@@ -24,6 +26,7 @@ export class RootStore {
   assetStore: AssetStore;
   siteStore: SiteStore;
   pageAdminStore: PageAdminStore;
+  i18nStore: I18nStore;
 
   constructor() {
     this.contentStore = new ContentStore();
@@ -35,14 +38,16 @@ export class RootStore {
     this.assetStore = new AssetStore();
     this.siteStore = new SiteStore();
     this.pageAdminStore = new PageAdminStore();
+    // The pointer is page content, so it is read from the page's root node on demand.
+    this.i18nStore = new I18nStore(new HttpBundleRepository(), () => this.contentStore.root?.props?.translationBundle);
   }
 
   // Loads the site config, then the page the location search string (e.g. "?page=about") asks for,
-  // then the header and footer documents that page uses.
+  // then the page's translation set and the header and footer documents that page uses.
   async start(search: string) {
     await this.siteStore.load();
     await this.contentStore.loadPage(this.siteStore.pageIdFor(search));
-    await this.loadFrame();
+    await Promise.all([this.i18nStore.resolve(), this.loadFrame()]);
   }
 
   // (Re)loads the header and footer documents the current page and site config ask for.

@@ -9,13 +9,15 @@ import { describe, expect, it } from 'vitest';
 import { languageName } from './languageNames.ts';
 
 describe('languageName', () => {
-    it('uses the label if present', () => {
-        expect(languageName({ code: 'de', label: 'German' })).toBe('German');
+    const siteLanguages = [{ code: 'de', label: 'German' }];
+
+    it('uses the label the site configured for the code', () => {
+        expect(languageName('de', siteLanguages)).toBe('German');
     });
 
     it('falls back to the built-in name, then to the code itself', () => {
-        expect(languageName({ code: 'en' })).toBe('English');
-        expect(languageName({ code: 'de' })).toBe('Deutsch');
-        expect(languageName({ code: 'xx' })).toBe('xx');
+        expect(languageName('en', siteLanguages)).toBe('English');
+        expect(languageName('de')).toBe('Deutsch');
+        expect(languageName('xx')).toBe('xx');
     });
 });
