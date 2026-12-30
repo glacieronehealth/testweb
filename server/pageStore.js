@@ -272,7 +272,8 @@ function validLanguage(value) {
 }
 
 // Sets the given site config fields (all must name existing pages); other fields of the file are kept.
-// `defaultLanguage` must name one of the languages configured in the result (the file's fields plus the patch).
+// `defaultLanguage` must name one of the languages configured in the result (the file's fields plus the
+// patch), or be empty to unset it (like `title` and `description`).
 export async function saveSiteConfig(contentDir, fields) {
   if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) {
     throw new PageStoreError(400, 'Invalid site config');
@@ -294,10 +295,11 @@ export async function saveSiteConfig(contentDir, fields) {
     patch.languages = fields.languages;
   }
   if ('defaultLanguage' in fields) {
-    if (typeof fields.defaultLanguage !== 'string' || !fields.defaultLanguage.trim() || SINGLE_LINE.test(fields.defaultLanguage)) {
+    if (typeof fields.defaultLanguage !== 'string' || SINGLE_LINE.test(fields.defaultLanguage)) {
       throw new PageStoreError(400, 'Invalid site defaultLanguage');
     }
-    patch.defaultLanguage = fields.defaultLanguage.trim();
+    // Empty = unset (like `title` and `description`); the field is removed from the file below.
+    if (fields.defaultLanguage.trim()) patch.defaultLanguage = fields.defaultLanguage.trim();
   }
   for (const key of SITE_PAGE_FIELDS) {
     if (!(key in fields)) continue;
@@ -307,6 +309,7 @@ export async function saveSiteConfig(contentDir, fields) {
   }
   const current = await readSiteConfig(contentDir);
   const config = { ...(typeof current === 'object' && current !== null && !Array.isArray(current) ? current : {}), ...patch };
+  if ('defaultLanguage' in fields && patch.defaultLanguage === undefined) delete config.defaultLanguage;
   const codes = Array.isArray(config.languages) ? config.languages.filter(validLanguage).map((lang) => lang.code) : [];
   if (typeof config.defaultLanguage === 'string' && config.defaultLanguage && !codes.includes(config.defaultLanguage)) {
     throw new PageStoreError(400, 'Invalid site defaultLanguage');

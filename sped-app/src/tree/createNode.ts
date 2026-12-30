@@ -6,7 +6,7 @@
  * Browser based management of static web pages.
  */
 import type { NodeType, TreeNode } from '../interfaces/TreeNode.ts';
-import { newId } from './newId.ts';
+import { newId } from '../utils/newId.ts';
 import { DEFAULT_COLUMNS, DEFAULT_ROWS, applyPanelLayout } from './panelLayout.ts';
 import { canHaveChildren } from './treeOperations.ts';
 

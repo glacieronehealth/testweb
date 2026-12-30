@@ -43,6 +43,7 @@ SPEd was started because off-the-shelf solutions (Tina CMS, 11ty, Sveltia) turne
         ├── hooks/         ← shared React hooks (useNodeActions)
         ├── tree/          ← pure tree logic (treeOperations, panelLayout, createNode) + unit tests
         ├── pages/         ← pure page logic (pageId rules, site config parsing, query routing) + unit tests
+        ├── utils/         ← small shared helpers (newId.ts — ids that also work in insecure contexts)
         └── stores/        ← MobX state (RootStore → ContentStore, SiteStore, PageAdminStore, EditorStore, ModeStore, FormattingStore; useStores() / useContentStore() in StoreContext.ts)
 ```
 

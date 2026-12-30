@@ -64,6 +64,46 @@
   list-style: none;
 }
 
+.pageManagerHeading {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #222;
+}
+
+// Mobile first: the name and the remove button wrap below the code.
+.pageManagerLanguageRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+
+  input {
+    flex: 1 1 100%;
+  }
+
+  button {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-width: 36px;
+    padding: 4px;
+  }
+}
+
+.pageManagerLanguageName {
+  flex: 1 1 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: #666;
+}
+
+@media (min-width: 640px) {
+  .pageManagerLanguageRow input,
+  .pageManagerLanguageRow .pageManagerLanguageName {
+    flex: 1 1 0;
+  }
+}
+
 // Mobile first: the actions wrap below the id.
 .pageManagerRow {
   display: flex;

@@ -6,7 +6,7 @@
  * Browser based management of static web pages.
  */
 import type { TreeNode } from '../interfaces/TreeNode.ts';
-import { newId } from './newId.ts';
+import { newId } from '../utils/newId.ts';
 
 // A panel is a grid: `props.columns` are the relative column widths (e.g. [1, 4, 1] = 1:4:1),
 // `props.rows` the number of rows. All rows share the same columns. Its children are

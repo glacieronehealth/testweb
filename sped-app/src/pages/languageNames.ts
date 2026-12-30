@@ -40,3 +40,30 @@ export function languageName(code: string, siteLanguages: Language[] = []): stri
     if (site?.label) return site.label;
     return LANGUAGE_NAMES[code] ?? code;
 }
+
+// The built-in name of a code, if it is a predefined language (such codes keep their
+// built-in name and are not named by the site).
+export function builtinLanguageName(code: string): string | undefined {
+    return LANGUAGE_NAMES[code.trim()];
+}
+
+// The languages as they should be stored: codes and labels are trimmed; a predefined code
+// drops its label (the built-in name is canonical); an empty label becomes no label.
+export function normalizeLanguages(languages: Language[]): Language[] {
+    return languages.map((language) => {
+        const code = language.code.trim();
+        const label = language.label?.trim() ?? '';
+        if (builtinLanguageName(code) !== undefined || !label) return { code };
+        return { code, label };
+    });
+}
+
+// The codes used by more than one row (compared trimmed), in first-seen order.
+export function duplicateLanguageCodes(languages: Language[]): string[] {
+    const counts = new Map<string, number>();
+    for (const language of languages) {
+        const code = language.code.trim();
+        counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+    return [...counts.entries()].filter(([, count]) => count > 1).map(([code]) => code);
+}

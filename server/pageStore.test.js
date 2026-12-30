@@ -117,7 +117,6 @@ describe('pageStore', () => {
     await saveSiteConfig(dir, { languages, defaultLanguage: 'de' });
     assert.deepEqual(await read('sped.json'), { home: 'main', languages, defaultLanguage: 'de' });
     await rejects(saveSiteConfig(dir, { languages, defaultLanguage: 'fr' }), 400);
-    await rejects(saveSiteConfig(dir, { languages, defaultLanguage: '' }), 400);
     await rejects(saveSiteConfig(dir, { languages, defaultLanguage: 5 }), 400);
     await rejects(saveSiteConfig(dir, { languages: [{ code: 'en', label: 'English' }, { code: 5 }], defaultLanguage: 'en' }), 400);
     await rejects(saveSiteConfig(dir, { languages: [{ code: 'en', label: '' }] }), 400);
@@ -127,7 +126,19 @@ describe('pageStore', () => {
     // partial update: the file's languages are the reference
     await saveSiteConfig(dir, { defaultLanguage: 'en' });
     assert.equal((await read('sped.json')).defaultLanguage, 'en');
-    await write('sped.json', { home: 'main' });
+  });
+
+  it('treats an empty defaultLanguage as unset and allows languages without a default', async () => {
+    await write('sped.json', { home: 'main', languages: [{ code: 'en' }, { code: 'de' }], defaultLanguage: 'de' });
+    await saveSiteConfig(dir, { languages: [{ code: 'en' }, { code: 'de' }], defaultLanguage: '' });
+    assert.deepEqual(await read('sped.json'), { home: 'main', languages: [{ code: 'en' }, { code: 'de' }] });
+    // Languages without a default are a valid config.
+    await saveSiteConfig(dir, { languages: [{ code: 'en' }], defaultLanguage: '' });
+    assert.deepEqual(await read('sped.json'), { home: 'main', languages: [{ code: 'en' }] });
+    // A stranded default (e.g. a hand-edited file) is healed by the same save.
+    await write('sped.json', { home: 'main', languages: [], defaultLanguage: 'en' });
+    await saveSiteConfig(dir, { languages: [], defaultLanguage: '' });
+    assert.deepEqual(await read('sped.json'), { home: 'main', languages: [] });
     await rejects(saveSiteConfig(dir, { defaultLanguage: 'en' }), 400);
   });
 
