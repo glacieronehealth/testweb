@@ -145,4 +145,45 @@ describe('pageStore', () => {
     await rejects(renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true }), 409);
     assert.equal(await exists('reports/q1.json'), true);
   });
+
+  it('reports bundle entries as `translation` references', async () => {
+    await write('reports/q1.i18n.json', { en: 'reports/q1', de: 'reports_de/q1' });
+    assert.deepEqual(await findReferences(dir, 'reports/q1'), [
+      { source: 'main', kind: 'menu', label: 'L' },
+      { source: 'reports/q1.i18n', kind: 'translation', label: 'en' },
+    ]);
+  });
+
+  it('asks for confirmation before deleting a page listed in a bundle', async () => {
+    await write('reports/q1.i18n.json', { en: 'reports/q1' });
+    await assert.rejects(deletePage(dir, 'reports/q1'), (err) => err.status === 409 && err.extra.references.some((ref) => ref.source === 'reports/q1.i18n'));
+    assert.equal(await exists('reports/q1.json'), true);
+    await deletePage(dir, 'reports/q1', { confirm: true });
+    assert.equal(await exists('reports/q1.json'), false);
+  });
+
+  it('rewrites the bundle entries on rename', async () => {
+    await write('reports/q1.i18n.json', { en: 'reports/q1', de: 'reports_de/q1' });
+    await renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true });
+    assert.deepEqual(await read('reports/q1.i18n.json'), { en: 'reports/q2', de: 'reports_de/q1' });
+  });
+
+  it('never rewrites the `translationBundle` pointer on rename', async () => {
+    await write('reports/q1.i18n.json', { en: 'reports/q1' });
+    await write('reports/q1_de.json', node({ props: { translationBundle: 'reports/q1.i18n' } }));
+    await renamePage(dir, 'reports/q1', 'reports/q2', { confirm: true });
+    assert.equal((await read('reports/q1_de.json')).props.translationBundle, 'reports/q1.i18n');
+  });
+
+  it('reports bundle entries to missing pages and dangling bundle pointers', async () => {
+    await write('about.i18n.json', { en: 'about', de: 'missing/de' });
+    await write('about.json', node({ props: { translationBundle: 'about.i18n' } }));
+    await write('orphan.json', node({ props: { translationBundle: 'missing/orphan.i18n' } }));
+    await write('garbage.json', node({ props: { translationBundle: 'not a bundle id' } }));
+    const broken = await findBrokenReferences(dir);
+    assert.deepEqual(broken.find((ref) => ref.target === 'missing/de'), { source: 'about.i18n', kind: 'translation', label: 'de', target: 'missing/de' });
+    assert.deepEqual(broken.find((ref) => ref.kind === 'translationBundle'), { source: 'orphan', kind: 'translationBundle', target: 'missing/orphan.i18n' });
+    assert.ok(!broken.some((ref) => ref.source === 'garbage'));
+    assert.ok(!broken.some((ref) => ref.target === 'about'));
+  });
 });

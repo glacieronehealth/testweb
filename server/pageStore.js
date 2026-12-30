@@ -9,14 +9,21 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isValidPageId } from './pageId.js';
+import { isValidBundleId } from './bundleId.js';
 import {
+  collectBundleTargets,
   collectPageTargets,
   effectiveSiteConfig,
+  findBundleReferences,
   findPageReferences,
   findSiteReferences,
+  rewriteBundleReferences,
   rewritePageReferences,
   rewriteSiteReferences,
 } from './pageReferences.js';
+// pageStore.js and bundleStore.js import each other, but only use the other's exports
+// inside function bodies, so the circular import is harmless.
+import { bundleFile, listBundles } from './bundleStore.js';
 
 // Page management on the content directory: list, create, rename, delete.
 // Every page is `<id>.json`; the site config is `sped.json`. Changes touching several files are
@@ -52,21 +59,23 @@ async function readJson(file) {
 
 const serialize = (doc) => `${JSON.stringify(doc, null, 4)}\n`;
 
-async function walk(dir, prefix, found) {
+// Ids of all `.json` files below the directory (relative, without the extension), in walk order.
+// Shared by listPages and listBundles; the callers filter by their id rules.
+export async function listJsonFiles(dir, prefix = '', found = []) {
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      if (isValidPageId(rel)) await walk(path.join(dir, entry.name), rel, found);
+      if (isValidPageId(rel)) await listJsonFiles(path.join(dir, entry.name), rel, found);
     } else if (entry.isFile() && entry.name.endsWith('.json')) {
       found.push(rel.slice(0, -'.json'.length));
     }
   }
+  return found;
 }
 
 // Ids of all page documents (valid id, content is a node), sorted.
 export async function listPages(contentDir) {
-  const candidates = [];
-  await walk(contentDir, '', candidates);
+  const candidates = await listJsonFiles(contentDir);
   const pages = [];
   for (const id of candidates.filter(isValidPageId)) {
     if (isNode(await readJson(pageFile(contentDir, id)))) pages.push(id);
@@ -80,7 +89,7 @@ async function readSiteConfig(contentDir) {
   return config;
 }
 
-// Everything that refers to the page: [{ source: 'sped.json' | pageId, kind, label? }].
+// Everything that refers to the page: [{ source: 'sped.json' | pageId | bundleId, kind, label? }].
 export async function findReferences(contentDir, pageId) {
   const references = [];
   const config = await readSiteConfig(contentDir);
@@ -89,21 +98,39 @@ export async function findReferences(contentDir, pageId) {
     const doc = await readJson(pageFile(contentDir, id));
     for (const ref of findPageReferences(doc, pageId)) references.push({ source: id, ...ref });
   }
+  for (const id of await listBundles(contentDir)) {
+    for (const ref of findBundleReferences(await readJson(bundleFile(contentDir, id)), pageId)) {
+      references.push({ source: id, ...ref });
+    }
+  }
   return references;
 }
 
 // References to pages that do not exist: [{ source, kind, label?, target }]. Covers the site config,
-// page frames, menus and text links.
+// page frames, menus, text links, bundle entries (kind `translation`), and page pointers to
+// bundles that do not exist (kind `translationBundle`).
 export async function findBrokenReferences(contentDir) {
   const pages = await listPages(contentDir);
+  const bundles = await listBundles(contentDir);
   const existing = new Set(pages);
+  const existingBundles = new Set(bundles);
   const broken = [];
   const site = effectiveSiteConfig(await readSiteConfig(contentDir));
   for (const [kind, target] of Object.entries(site)) {
     if (!existing.has(target)) broken.push({ source: SITE_FILE, kind, target });
   }
   for (const id of pages) {
-    for (const ref of collectPageTargets(await readJson(pageFile(contentDir, id)))) {
+    const doc = await readJson(pageFile(contentDir, id));
+    for (const ref of collectPageTargets(doc)) {
+      if (!existing.has(ref.target)) broken.push({ source: id, ...ref });
+    }
+    const pointer = doc?.props?.translationBundle;
+    if (typeof pointer === 'string' && isValidBundleId(pointer) && !existingBundles.has(pointer)) {
+      broken.push({ source: id, kind: 'translationBundle', target: pointer });
+    }
+  }
+  for (const id of bundles) {
+    for (const ref of collectBundleTargets(await readJson(bundleFile(contentDir, id)))) {
       if (!existing.has(ref.target)) broken.push({ source: id, ...ref });
     }
   }
@@ -219,6 +246,10 @@ export async function renamePage(contentDir, pageId, newPageId, { confirm = fals
     if (id === SITE_FILE) {
       const config = rewriteSiteReferences(await readSiteConfig(contentDir), pageId, newPageId);
       changes.push({ file: path.join(contentDir, SITE_FILE), content: serialize(config) });
+    } else if (id !== pageId && isValidBundleId(id)) {
+      // Translation bundles: the entry values are rewritten, entry order is kept.
+      const doc = rewriteBundleReferences(await readJson(bundleFile(contentDir, id)), pageId, newPageId);
+      changes.push({ file: bundleFile(contentDir, id), content: serialize(doc) });
     } else if (id !== pageId) {
       const doc = rewritePageReferences(await readJson(pageFile(contentDir, id)), pageId, newPageId);
       changes.push({ file: pageFile(contentDir, id), content: serialize(doc) });

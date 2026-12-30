@@ -8,9 +8,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  collectBundleTargets,
   effectiveSiteConfig,
+  findBundleReferences,
   findPageReferences,
   findSiteReferences,
+  rewriteBundleReferences,
   rewritePageReferences,
   rewriteSiteReferences,
 } from './pageReferences.js';
@@ -58,5 +61,32 @@ describe('page references', () => {
       home: 'start',
       defaultHeader: 'site/head',
     });
+  });
+});
+
+describe('bundle references', () => {
+  const bundle = { en: 'x', de: 'x/y', fr: 5, es: null };
+
+  it('collects the entry values as `translation` references, nothing else', () => {
+    assert.deepEqual(collectBundleTargets(bundle), [
+      { kind: 'translation', label: 'en', target: 'x' },
+      { kind: 'translation', label: 'de', target: 'x/y' },
+    ]);
+    assert.deepEqual(collectBundleTargets(null), []);
+    assert.deepEqual(collectBundleTargets([]), []);
+  });
+
+  it('finds the entries pointing at a page, labelled by the code', () => {
+    assert.deepEqual(findBundleReferences(bundle, 'x'), [{ kind: 'translation', label: 'en' }]);
+    assert.deepEqual(findBundleReferences(bundle, 'x/y'), [{ kind: 'translation', label: 'de' }]);
+    assert.deepEqual(findBundleReferences(bundle, 'nope'), []);
+  });
+
+  it('rewrites exactly the references, keeps the entry order, leaves the input alone', () => {
+    const original = bundle;
+    assert.deepEqual(rewriteBundleReferences(bundle, 'x', 'z'), { en: 'z', de: 'x/y', fr: 5, es: null });
+    assert.deepEqual(rewriteBundleReferences(null, 'x', 'z'), null);
+    assert.deepEqual(rewriteBundleReferences([], 'x', 'z'), []);
+    assert.deepEqual(original, bundle);
   });
 });

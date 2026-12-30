@@ -11,6 +11,7 @@ import path from 'node:path';
 import { MAX_UPLOAD_BYTES, listAssets, storeAsset } from './server/assetStore.js';
 import { isValidPageId } from './server/pageId.js';
 import { PageStoreError, createPage, deletePage, findBrokenReferences, findReferences, listPages, renamePage, saveSiteConfig } from './server/pageStore.js';
+import { listBundles, saveBundle } from './server/bundleStore.js';
 
 var CONTENT_DIR = path.resolve('./sped-app/dist');
 var HOST = 'localhost';
@@ -166,6 +167,9 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/pages') {
         return sendJson(res, 200, await listPages(CONTENT_DIR));
       }
+      if (url.pathname === '/api/bundles') {
+        return sendJson(res, 200, await listBundles(CONTENT_DIR));
+      }
       if (url.pathname === '/api/assets') {
         return sendJson(res, 200, await listAssets(CONTENT_DIR));
       }
@@ -241,6 +245,10 @@ const server = http.createServer(async (req, res) => {
 
         case 'save-site-config':
           await saveSiteConfig(CONTENT_DIR, payload.config);
+          return sendJson(res, 200, { ok: true });
+
+        case 'save-bundle':
+          await saveBundle(CONTENT_DIR, payload.bundleId, payload.content);
           return sendJson(res, 200, { ok: true });
 
         default:

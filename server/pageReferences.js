@@ -14,6 +14,7 @@ import { pageLinkTargets, rewritePageLinks } from './htmlLinks.js';
 //   - page root props: headerId, footerId
 //   - menu nodes: props.items[].target (nested through items[].items)
 //   - text nodes: page links `<a href="?page=<id>">` in props.value (see htmlLinks.js)
+//   - translation bundles (code → pageId): the entry values (see "I18N / translations" in DESIGN.md)
 
 export const SITE_DEFAULTS = {
   home: 'main',
@@ -107,5 +108,35 @@ export function rewritePageReferences(doc, from, to) {
 export function rewriteSiteReferences(config, from, to) {
   const copy = isObject(config) ? structuredClone(config) : {};
   for (const { kind } of findSiteReferences(config, from)) copy[kind] = to;
+  return copy;
+}
+
+// Translation bundles: `code → pageId` objects; the entry values are references of kind `translation`.
+
+// Every page a bundle refers to: [{ kind: 'translation', label: <code>, target }].
+export function collectBundleTargets(bundleDoc) {
+  const found = [];
+  if (isObject(bundleDoc)) {
+    for (const [code, target] of Object.entries(bundleDoc)) {
+      if (typeof target === 'string') found.push({ kind: 'translation', label: code, target });
+    }
+  }
+  return found;
+}
+
+// All references to `pageId` in a bundle: [{ kind: 'translation', label: <code> }].
+export function findBundleReferences(bundleDoc, pageId) {
+  return collectBundleTargets(bundleDoc)
+    .filter((ref) => ref.target === pageId)
+    .map(({ target: _target, ...ref }) => ref);
+}
+
+// Copy of the bundle with every reference to `from` pointing to `to`; entry order is kept.
+export function rewriteBundleReferences(bundleDoc, from, to) {
+  if (!isObject(bundleDoc)) return bundleDoc;
+  const copy = {};
+  for (const [code, target] of Object.entries(bundleDoc)) {
+    copy[code] = target === from ? to : target;
+  }
   return copy;
 }
