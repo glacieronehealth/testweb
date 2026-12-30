@@ -1,0 +1,25 @@
+{
+    "id": "0ec83e46-5965-492e-adf1-372b05ee683c",
+    "type": "section",
+    "children": [
+        {
+            "id": "bfd6b002-8868-4353-b574-5825350435bc",
+            "type": "image",
+            "props": {
+                "src": "uploads/2026/12/bucaramanga.jpg",
+                "alt": "Bucaramanga as seen from the airport access road"
+            }
+        },
+        {
+            "id": "8921152b-2557-4887-95fe-003642eb127f",
+            "type": "text",
+            "props": {
+                "value": "<h1 style=\"text-align: left;\">Static Page Editor</h1><p style=\"text-align: left;\"><strong>(Statischer Webseiten Editor)</strong></p><p style=\"text-align: left;\">Diese Website dient als Präsentationsplattform und Dokumentation für den Static Page Editor (SPEd), ein Open-Source-Projekt, das vom <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.ipb-halle.de\">Leibniz-Institut für Pflanzenbiochemie (IPB)</a> im Rahmen der vom DAAD geförderten Deutsch-Lateinamerikanischen Zentren für Infektions- und Epidemiologieforschung (<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://glacieronehealth.org\">GLACIER</a>) entwickelt wurde. Mit dem Static Page Editor erstellte Websites erfordern keine Datenbanken oder die Ausführung von Code auf dem Server (abgesehen von der Übertragung einfacher Dateien) und können auf jedem Webserver gehostet werden. Im Zusammenspiel mit Git ist zudem eine Versionskontrolle der Webseiten möglich (z.B. Änderungen rückverfolgen, Änderungen rückgängig machen).</p><p style=\"text-align: left;\">Der Static Page Editor setzt keine Kenntnisse in Programmierung, Markdown oder HTML-Syntax voraus und versucht, eine benutzerfreundliche WYSIWYG-Seitengestaltung zu bieten.</p><p style=\"text-align: left;\">Bitte beachten Sie, dass der Static Page Editor ein neues Projekt ist, bei dem viele Funktionen noch auf ihre Umsetzung warten. Derzeit sollten Sie den Static Page Editor nicht für produktive Zwecke einsetzen.</p><p style=\"text-align: left;\"></p><h2 style=\"text-align: left;\">Komponenten</h2><p style=\"text-align: left;\">Der Editor für statische Seiten bietet eine Reihe vordefinierter Komponenten, mit denen statische Websites erstellt werden können:</p><ul><li><p style=\"text-align: left;\">Section (Abschnitt)</p></li><li><p style=\"text-align: left;\">Text</p></li><li><p style=\"text-align: left;\">Panel</p></li><li><p style=\"text-align: left;\">Image (Bild)</p></li><li><p style=\"text-align: left;\">Video</p></li><li><p style=\"text-align: left;\">Document (Dokument, aktuell nur PDF)</p></li><li><p style=\"text-align: left;\">Menu (Menü)</p></li></ul><p></p><h2 style=\"text-align: left;\">Gestaltung</h2><p style=\"text-align: left;\">Auf die einzelnen Komponenten kann eine begrenzte Auswahl an Stilen (je nach Komponente: Hintergrundfarbe, Textfarbe, Innenabstand, Rand, vertikale Ausrichtung) angewendet werden.</p><p style=\"text-align: left;\"></p><h2 style=\"text-align: left;\">Mehrsprachigkeit</h2><p style=\"text-align: left;\">Sie könnnen Ihre Webseiten relativ einfach mehrsprachig gestalten.</p><p style=\"text-align: left;\"></p><h2 style=\"text-align: left;\">Ausprobieren</h2><p style=\"text-align: left;\">Um einige Komponenten in Aktion zu sehen, können Sie diese über das Menü erkunden (Menü → Präsentation → ...). Vorerst stehen nicht alle Seiten in allen Sprachen zur Verfügung.</p><p style=\"text-align: left;\"></p><h2 style=\"text-align: left;\">Source Code</h2><p style=\"text-align: left;\">Den Quellcode des Static Page Editors können Sie unter <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://github.com/glacieronehealth/testweb\">https://github.com/glacieronehealth/testweb</a> abrufen.</p><p style=\"text-align: left;\"></p>"
+            }
+        }
+    ],
+    "props": {
+        "translationBundle": "main.i18n",
+        "headerId": "site/default_header_de"
+    }
+}

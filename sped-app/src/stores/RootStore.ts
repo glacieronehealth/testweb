@@ -14,6 +14,7 @@ import { SiteStore } from './SiteStore';
 import { PageAdminStore } from './PageAdminStore';
 import { I18nStore } from './I18nStore';
 import { HttpBundleRepository } from '../adapters/HttpBundleRepository.ts';
+import { HttpBundleWriter } from '../adapters/HttpBundleWriter.ts';
 import { frameIds } from '../pages/pageFrame.ts';
 
 export class RootStore {
@@ -39,7 +40,7 @@ export class RootStore {
     this.siteStore = new SiteStore();
     this.pageAdminStore = new PageAdminStore();
     // The pointer is page content, so it is read from the page's root node on demand.
-    this.i18nStore = new I18nStore(new HttpBundleRepository(), () => this.contentStore.root?.props?.translationBundle);
+    this.i18nStore = new I18nStore(new HttpBundleRepository(), new HttpBundleWriter(), () => this.contentStore.root?.props?.translationBundle);
   }
 
   // Loads the site config, then the page the location search string (e.g. "?page=about") asks for,

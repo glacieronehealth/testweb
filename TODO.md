@@ -16,7 +16,7 @@ Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside th
 - [x] `LangSelect.tsx` + registry (`NODE_TYPES`, `registerNodeTypes.ts`): native `<select>` (used only with ≥ 2 entries naming the current page, full-reload navigation, dev hint without a set); `pageMeta.ts` sets `<html lang>` (entry code, else `defaultLanguage`, else no attribute).
 - [x] Server: `save-bundle` (upsert, validate, atomic write) + `GET /api/bundles`; reference kinds `translation` (bundle entry values) and `translationBundle` (dangling pointer) in rename/delete/check-links; rewrite entry values on rename.
 - [x] `ProjectProperties`: *Languages* section (code + name rows, default-language select, add/remove).
-- [ ] `PageProperties`: *Translations* section (add set / link existing via datalist / rows of language + `PagePicker` / save bundle + pointer / `I18nStore.refresh()`).
+- [x] `PageProperties`: *Translations* section (add set / link existing via datalist / rows of language + `PagePicker` / save bundle + pointer / `I18nStore.refresh()`).
 - [ ] Showcase: a two-language example (content set only).
 - [ ] Finish: DESIGN.md marker + routes table, AGENTS.md layout, remove this section.
 

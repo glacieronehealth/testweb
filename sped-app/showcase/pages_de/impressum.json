@@ -1,0 +1,17 @@
+{
+    "id": "a4ec140c-6360-4df7-b546-d9e02b47547a",
+    "type": "section",
+    "children": [
+        {
+            "id": "e7da7ad7-45b1-40d1-983d-012adc39e666",
+            "type": "text",
+            "props": {
+                "value": "<h1 style=\"text-align: left;\">Impressum</h1><p style=\"text-align: left;\">Der Static Page Editor wird vom</p><blockquote><p style=\"text-align: left;\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.ipb-halle.de\">Leibniz-Institut für Pflanzenbiochemie (IPB)</a></p><p style=\"text-align: left;\">Weinberg 3</p><p style=\"text-align: left;\">06120 Halle (Saale)</p><p style=\"text-align: left;\">Deutschland</p></blockquote><p style=\"text-align: left;\">entwickelt.</p><p style=\"text-align: left;\"></p><p style=\"text-align: left;\">Der Static Page Editor verwendet weder Cookies noch andere Technologien zur Nachverfolgung von Nutzern. Allerdings kann jede Datenübertragung im Internet digitale Spuren hinterlassen. Die Entwickler des Static Page Editors haben darauf keinen Einfluss.</p>"
+            }
+        }
+    ],
+    "props": {
+        "headerId": "site/default_header_de",
+        "translationBundle": "pages/imprint.i18n"
+    }
+}

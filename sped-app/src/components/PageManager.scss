@@ -70,14 +70,14 @@
   color: #222;
 }
 
-// Mobile first: the name and the remove button wrap below the code.
+// Mobile first: the fields wrap below each other; the remove button stays right.
 .pageManagerLanguageRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
 
-  input {
+  > * {
     flex: 1 1 100%;
   }
 
@@ -90,7 +90,6 @@
 }
 
 .pageManagerLanguageName {
-  flex: 1 1 100%;
   min-height: 36px;
   display: flex;
   align-items: center;
@@ -98,9 +97,12 @@
 }
 
 @media (min-width: 640px) {
-  .pageManagerLanguageRow input,
-  .pageManagerLanguageRow .pageManagerLanguageName {
+  .pageManagerLanguageRow > * {
     flex: 1 1 0;
+  }
+
+  .pageManagerLanguageRow button {
+    flex: 0 0 auto;
   }
 }
 

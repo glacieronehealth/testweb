@@ -1,5 +1,15 @@
 {
     "home": "main",
     "defaultHeader": "site/default_header",
-    "defaultFooter": "site/default_footer"
+    "defaultFooter": "site/default_footer",
+    "title": "",
+    "description": "",
+    "languages": [
+        {
+            "code": "en"
+        },
+        {
+            "code": "de"
+        }
+    ]
 }

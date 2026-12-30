@@ -19,4 +19,15 @@ export class HttpBundleRepository implements BundleRepository {
             return {};
         }
     }
+
+    async listBundles(): Promise<string[]> {
+        try {
+            const res = await fetch('api/bundles');
+            if (!res.ok) return [];
+            const data = (await res.json()) as unknown;
+            return Array.isArray(data) ? data.filter((id): id is string => typeof id === 'string') : [];
+        } catch {
+            return [];
+        }
+    }
 }

@@ -13,4 +13,11 @@ export type TranslationBundle = Record<string, string>;
 // bundle means "no translations", so the site keeps working.
 export interface BundleRepository {
     loadBundle(bundleId: string): Promise<TranslationBundle>;
+    // Ids of the existing bundles (dev-only endpoint); empty when unavailable.
+    listBundles(): Promise<string[]>;
+}
+
+// Contract for saving translation bundles (dev mode only). The server upserts; rejects with its message.
+export interface BundleWriter {
+    saveBundle(bundleId: string, entries: TranslationBundle): Promise<void>;
 }

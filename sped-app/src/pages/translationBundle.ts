@@ -19,3 +19,15 @@ export function parseTranslationBundle(data: unknown): TranslationBundle {
     }
     return bundle;
 }
+
+// The bundle to save from the editor's rows: codes and targets are trimmed; a row without a code
+// or target is dropped; a code repeated in a later row wins (plain object semantics).
+export function bundleFromRows(rows: { code: string; target: string }[]): TranslationBundle {
+    const bundle: TranslationBundle = {};
+    for (const row of rows) {
+        const code = row.code.trim();
+        const target = row.target.trim();
+        if (code && target) bundle[code] = target;
+    }
+    return bundle;
+}

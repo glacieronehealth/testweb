@@ -1,0 +1,79 @@
+{
+    "id": "0c13ae95-7b2f-4f93-b595-61197144fd9f",
+    "type": "section",
+    "children": [
+        {
+            "id": "68062740-99ad-4438-9194-aae57f0417f6",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "eecffb46-c596-4de0-b2dd-9c33cf90c2ca",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "7c3e929a-7f5a-40be-a0e4-6d4c13586e90",
+                            "type": "menu",
+                            "props": {
+                                "items": [
+                                    {
+                                        "label": "Menü",
+                                        "items": [
+                                            {
+                                                "label": "Hauptseite",
+                                                "target": "pages_de/hauptseite"
+                                            },
+                                            {
+                                                "label": "Impressum",
+                                                "target": "pages_de/impressum"
+                                            },
+                                            {
+                                                "label": "Präsentation",
+                                                "items": [
+                                                    {
+                                                        "label": "Dokumente",
+                                                        "target": "pages_de/dokumente"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "style": {
+                                    "bg": "muted"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "6c3a42a7-f144-4d76-82b0-a4e0aea27232",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "0568fae4-6110-4663-b9fb-7ead68749c1b",
+                            "type": "langselect",
+                            "props": {
+                                "style": {
+                                    "bg": "muted"
+                                }
+                            }
+                        }
+                    ],
+                    "props": {}
+                }
+            ],
+            "props": {
+                "columns": [
+                    5,
+                    1
+                ],
+                "rows": 1
+            }
+        }
+    ],
+    "props": {
+        "style": {
+            "bg": "muted"
+        }
+    }
+}

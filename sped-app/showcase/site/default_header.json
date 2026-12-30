@@ -3,38 +3,80 @@
     "type": "section",
     "children": [
         {
-            "id": "b3f1c1e2-6d0a-4c7e-9a52-1f0e8d4a7c11",
-            "type": "menu",
-            "props": {
-                "items": [
-                    {
-                        "label": "Menu",
-                        "items": [
-                            {
-                                "label": "Home",
-                                "target": "main"
-                            },
-                            {
-                                "label": "Imprint",
-                                "target": "pages/imprint"
-                            },
-                            {
-                                "label": "Showcase",
+            "id": "9b6435a3-b3f8-4eb3-a875-87a7aca8bf1e",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "e342a69d-56d1-4523-8772-49cf17e63466",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "facda6be-4a01-4e6e-a65e-639f117d1a55",
+                            "type": "menu",
+                            "props": {
                                 "items": [
                                     {
-                                        "label": "Videos",
-                                        "target": "pages/videos"
-                                    },
-                                    {
-                                        "label": "Documents",
-                                        "target": "pages/documents"
+                                        "label": "Menu",
+                                        "items": [
+                                            {
+                                                "label": "Home",
+                                                "target": "main"
+                                            },
+                                            {
+                                                "label": "Imprint",
+                                                "target": "pages/imprint"
+                                            },
+                                            {
+                                                "label": "Showcase",
+                                                "items": [
+                                                    {
+                                                        "label": "Documents",
+                                                        "target": "pages/documents"
+                                                    },
+                                                    {
+                                                        "label": "Videos",
+                                                        "target": "pages/videos"
+                                                    }
+                                                ]
+                                            }
+                                        ]
                                     }
-                                ]
+                                ],
+                                "style": {
+                                    "bg": "muted"
+                                }
                             }
-                        ]
-                    }
-                ]
+                        }
+                    ]
+                },
+                {
+                    "id": "6932fb9c-11d5-4398-a688-446deab40e0d",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "647a7fdb-c6ce-4f07-a3ae-afc7fd1462eb",
+                            "type": "langselect",
+                            "props": {
+                                "style": {
+                                    "bg": "muted"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    5,
+                    1
+                ],
+                "rows": 1
             }
         }
-    ]
+    ],
+    "props": {
+        "style": {
+            "bg": "muted"
+        }
+    }
 }

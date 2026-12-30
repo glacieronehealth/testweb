@@ -6,7 +6,7 @@
  * Browser based management of static web pages.
  */
 import { describe, expect, it } from 'vitest';
-import { parseTranslationBundle } from './translationBundle.ts';
+import { bundleFromRows, parseTranslationBundle } from './translationBundle.ts';
 
 describe('parseTranslationBundle', () => {
     it('takes over code → pageId entries', () => {
@@ -21,5 +21,20 @@ describe('parseTranslationBundle', () => {
         for (const data of [null, undefined, 'x', 5, [], [5]]) {
             expect(parseTranslationBundle(data)).toEqual({});
         }
+    });
+});
+
+describe('bundleFromRows', () => {
+    it('trims codes and targets and drops rows without either', () => {
+        expect(bundleFromRows([
+            { code: ' en ', target: ' pages/about ' },
+            { code: '', target: 'pages/about' },
+            { code: 'de', target: '' },
+            { code: 'fr', target: 'pages_fr/about' },
+        ])).toEqual({ en: 'pages/about', fr: 'pages_fr/about' });
+    });
+
+    it('lets a later row win a repeated code', () => {
+        expect(bundleFromRows([{ code: 'en', target: 'a' }, { code: 'en', target: 'b' }])).toEqual({ en: 'b' });
     });
 });

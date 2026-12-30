@@ -1,0 +1,63 @@
+{
+    "id": "b9dddf17-3980-489a-bf54-353defa4ef26",
+    "type": "section",
+    "children": [
+        {
+            "id": "6338f4fe-cd6b-4807-820e-c94e7614537d",
+            "type": "text",
+            "props": {
+                "value": "<h1 style=\"text-align: center;\">Dokumente</h1><p></p>"
+            }
+        },
+        {
+            "id": "adabb40e-214f-4e40-8cc2-082d645528a7",
+            "type": "panel",
+            "children": [
+                {
+                    "id": "f3aa69e2-45c6-43dc-85d5-1d95a102440e",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "da877600-55ed-4421-8fd4-309a14769a4c",
+                            "type": "text",
+                            "props": {
+                                "value": "<p style=\"text-align: left;\">PDF-Dokumente können zum Herunterladen bereitgestellt werden. Ein Klick auf den Dokumentlink löst die Standardaktion des Browsers aus. Je nach Ihren Einstellungen wird das Dokument heruntergeladen oder entweder im Browser oder in einem speziellen Programm geöffnet. Bitte testen Sie dies anhand des kleinen Dokuments im nächsten Fenster.</p>"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "6b3e033d-926e-4401-9b5b-19be46ce01ae",
+                    "type": "cell",
+                    "children": [
+                        {
+                            "id": "11fda153-3c22-49d5-9ad8-3695f4d75514",
+                            "type": "document",
+                            "props": {
+                                "src": "uploads/2026/12/hello.pdf"
+                            }
+                        },
+                        {
+                            "id": "e1bab566-5237-4ba9-81a3-8db1a2b1b546",
+                            "type": "text",
+                            "props": {
+                                "value": "<p>Dokument in englischer Sprache: \"Hello world!\"</p>"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "props": {
+                "columns": [
+                    1,
+                    1
+                ],
+                "rows": 1
+            }
+        }
+    ],
+    "props": {
+        "headerId": "site/default_header_de",
+        "translationBundle": "pages/documents.i18n"
+    }
+}

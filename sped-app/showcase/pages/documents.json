@@ -52,5 +52,8 @@
                 "rows": 1
             }
         }
-    ]
+    ],
+    "props": {
+        "translationBundle": "pages/documents.i18n"
+    }
 }

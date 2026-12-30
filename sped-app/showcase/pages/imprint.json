@@ -9,5 +9,8 @@
                 "value": "<h1 style=\"text-align: left;\">Imprint</h1><p style=\"text-align: left;\">The Static Page Editor is developed by</p><p style=\"text-align: left;\"></p><blockquote><p style=\"text-align: left;\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.ipb-halle.de\">Leibniz-Institute of Plant Biochemistry (IPB)</a></p><p style=\"text-align: left;\">Weinberg 3</p><p style=\"text-align: left;\">06120 Halle (Saale)</p><p style=\"text-align: left;\">GERMANY</p><p style=\"text-align: left;\"></p></blockquote><p style=\"text-align: left;\">The Static Page Editor does not use cookies or any other technology for user tracking. However, every data transfer on the Internet can leave digital traces. The developers of the Static Page Editor have no control over this.</p>"
             }
         }
-    ]
+    ],
+    "props": {
+        "translationBundle": "pages/imprint.i18n"
+    }
 }
