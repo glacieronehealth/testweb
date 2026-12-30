@@ -26,4 +26,32 @@ describe('parseSiteConfig', () => {
             expect(parseSiteConfig(data)).toEqual(DEFAULT_SITE_CONFIG);
         }
     });
+
+    const languages = [
+        { code: 'en', label: 'English' },
+        { code: 'de' },
+    ];
+
+    it('takes over languages (label optional) and a matching defaultLanguage', () => {
+        expect(parseSiteConfig({ languages, defaultLanguage: 'de' })).toEqual({ ...DEFAULT_SITE_CONFIG, languages, defaultLanguage: 'de' });
+    });
+
+    it('drops damaged entries and keeps the rest', () => {
+        expect(
+            parseSiteConfig({ languages: [{ code: 'en', label: 'English' }, { code: 5 }, { code: 'en', label: '' }], defaultLanguage: 'en' }),
+        ).toEqual({ ...DEFAULT_SITE_CONFIG, languages: [{ code: 'en', label: 'English' }], defaultLanguage: 'en' });
+    });
+
+    it('ignores languages and defaultLanguage if the default language names no configured code', () => {
+        for (const data of [
+            { languages, defaultLanguage: 'fr' },
+            { languages, defaultLanguage: 5 },
+            { languages, defaultLanguage: '' },
+            { defaultLanguage: 'en' },
+            { languages: [{ code: 'en', label: 'English' }, { code: 5 }], defaultLanguage: 'de' },
+            { languages: [{ code: 'en', label: '' }], defaultLanguage: 'en' },
+        ]) {
+            expect(parseSiteConfig(data)).toEqual(DEFAULT_SITE_CONFIG);
+        }
+    });
 });

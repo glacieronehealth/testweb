@@ -2,16 +2,16 @@
 
 Open work and decisions. Architecture is in [DESIGN.md](DESIGN.md), rules in [AGENTS.md](AGENTS.md). Remove items when done; record the outcome in DESIGN.md.
 
-After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) must pass; update DESIGN.md/AGENTS.md if behaviour changes. Server steps additionally: `node --test server/`.
+After every step: `yarn lint`, `yarn build`, `yarn test` (inside the container) must pass; update DESIGN.md/AGENTS.md if behaviour changes. Server steps additionally: `(cd server && node --test)`.
 
 ## I18N / translations (in progress)
 
 Design and decisions: [DESIGN.md](DESIGN.md), section "I18N / translations". Decided: per-page pointer (`translationBundle`), `LangSelect` node (type `langselect`), bundle = `code → pageId` object with a `.i18n` id, `save-bundle` upserts, the node is allowed anywhere (no frame-only logic), layout rules are recommendations only (no path parsing in code).
 
-Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside the container), plus `node --test server/` for server steps; update DESIGN.md (remove the "not yet implemented" marker, add the server routes to the table) and AGENTS.md (layout) as items land:
+Checklist — after each step: `yarn lint`, `yarn build`, `yarn test` (inside the container), plus `(cd server && node --test)` for server steps; update DESIGN.md (remove the "not yet implemented" marker, add the server routes to the table) and AGENTS.md (layout) as items land:
 
 - [x] Bundle id rule: `src/pages/bundleId.ts` + `server/bundleId.js` (valid pageId + `.i18n` suffix; each with tests).
-- [ ] Site config: `languages` / `defaultLanguage` (lenient parsing) in `pages/siteConfig.ts`, `pages/languageNames.ts` (pure, tested), `SiteStore` exposes them; `save-site-config` accepts and validates the fields.
+- [x] Site config: `languages: [{ code, label? }]` (damaged entries dropped individually) / `defaultLanguage` (must name a kept code, else both are ignored) in `pages/siteConfig.ts` + `pages/languageNames.ts` (pure, tested), `SiteStore` exposes them via `config`; `save-site-config` accepts and validates the fields (rejects damaged entries; the resulting `defaultLanguage` must name a configured code).
 - [ ] `I18nStore` (composed in `RootStore`): pointer → fetch bundle (lenient) → entries; `refresh()`.
 - [ ] `LangSelect.tsx` + registry (`NODE_TYPES`, `registerNodeTypes.ts`): production `<select>` (≥ 2 entries, full-reload navigation); `pageMeta.ts` sets `<html lang>`.
 - [ ] Server: `save-bundle` (upsert, validate, atomic write) + `GET /api/bundles`; reference kinds `translation` (bundle entry values) and `translationBundle` (dangling pointer) in rename/delete/check-links; rewrite entry values on rename.

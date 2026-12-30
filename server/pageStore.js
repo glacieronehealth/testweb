@@ -231,8 +231,17 @@ export async function renamePage(contentDir, pageId, newPageId, { confirm = fals
 const SITE_PAGE_FIELDS = ['home', 'defaultHeader', 'defaultFooter'];
 // Texts shown in the browser tab and to search engines; may be empty (= not set).
 const SITE_TEXT_FIELDS = { title: 200, description: 500 };
+const SINGLE_LINE = /[\u0000-\u001f\u007f]/;
+// A language entry: non-empty single-line code, optional non-empty single-line label (mirrors the client's parsing).
+function validLanguage(value) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  if (typeof value.code !== 'string' || value.code.length === 0 || SINGLE_LINE.test(value.code)) return false;
+  if ('label' in value && (typeof value.label !== 'string' || value.label.length === 0 || SINGLE_LINE.test(value.label))) return false;
+  return true;
+}
 
 // Sets the given site config fields (all must name existing pages); other fields of the file are kept.
+// `defaultLanguage` must name one of the languages configured in the result (the file's fields plus the patch).
 export async function saveSiteConfig(contentDir, fields) {
   if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) {
     throw new PageStoreError(400, 'Invalid site config');
@@ -242,10 +251,22 @@ export async function saveSiteConfig(contentDir, fields) {
     if (!(key in fields)) continue;
     const value = fields[key];
     // Single-line text of bounded length
-    if (typeof value !== 'string' || value.length > maxLength || /[\u0000-\u001f\u007f]/.test(value)) {
+    if (typeof value !== 'string' || value.length > maxLength || SINGLE_LINE.test(value)) {
       throw new PageStoreError(400, `Invalid site ${key}`);
     }
     patch[key] = value.trim();
+  }
+  if ('languages' in fields) {
+    if (!Array.isArray(fields.languages) || !fields.languages.every(validLanguage)) {
+      throw new PageStoreError(400, 'Invalid site languages');
+    }
+    patch.languages = fields.languages;
+  }
+  if ('defaultLanguage' in fields) {
+    if (typeof fields.defaultLanguage !== 'string' || !fields.defaultLanguage.trim() || SINGLE_LINE.test(fields.defaultLanguage)) {
+      throw new PageStoreError(400, 'Invalid site defaultLanguage');
+    }
+    patch.defaultLanguage = fields.defaultLanguage.trim();
   }
   for (const key of SITE_PAGE_FIELDS) {
     if (!(key in fields)) continue;
@@ -255,5 +276,9 @@ export async function saveSiteConfig(contentDir, fields) {
   }
   const current = await readSiteConfig(contentDir);
   const config = { ...(typeof current === 'object' && current !== null && !Array.isArray(current) ? current : {}), ...patch };
+  const codes = Array.isArray(config.languages) ? config.languages.filter(validLanguage).map((lang) => lang.code) : [];
+  if (typeof config.defaultLanguage === 'string' && config.defaultLanguage && !codes.includes(config.defaultLanguage)) {
+    throw new PageStoreError(400, 'Invalid site defaultLanguage');
+  }
   await applyChanges([{ file: path.join(contentDir, SITE_FILE), content: serialize(config) }]);
 }

@@ -108,6 +108,29 @@ describe('pageStore', () => {
     assert.equal((await read('sped.json')).home, 'reports/q1');
   });
 
+  it('saves languages and defaultLanguage (the default must name a configured code)', async () => {
+    await write('sped.json', { home: 'main' });
+    const languages = [
+      { code: 'en', label: 'English' },
+      { code: 'de' },
+    ];
+    await saveSiteConfig(dir, { languages, defaultLanguage: 'de' });
+    assert.deepEqual(await read('sped.json'), { home: 'main', languages, defaultLanguage: 'de' });
+    await rejects(saveSiteConfig(dir, { languages, defaultLanguage: 'fr' }), 400);
+    await rejects(saveSiteConfig(dir, { languages, defaultLanguage: '' }), 400);
+    await rejects(saveSiteConfig(dir, { languages, defaultLanguage: 5 }), 400);
+    await rejects(saveSiteConfig(dir, { languages: [{ code: 'en', label: 'English' }, { code: 5 }], defaultLanguage: 'en' }), 400);
+    await rejects(saveSiteConfig(dir, { languages: [{ code: 'en', label: '' }] }), 400);
+    await rejects(saveSiteConfig(dir, { languages: 'en' }), 400);
+    // the file still names 'de', so a list without it is rejected
+    await rejects(saveSiteConfig(dir, { languages: [{ code: 'en', label: 'English' }] }), 400);
+    // partial update: the file's languages are the reference
+    await saveSiteConfig(dir, { defaultLanguage: 'en' });
+    assert.equal((await read('sped.json')).defaultLanguage, 'en');
+    await write('sped.json', { home: 'main' });
+    await rejects(saveSiteConfig(dir, { defaultLanguage: 'en' }), 400);
+  });
+
   it('reports references to missing pages', async () => {
     await write('about.json', node({ props: { footerId: 'gone' }, children: [{ id: 't', type: 'text', props: { value: '<a href="?page=nowhere">x</a><a href="?page=main">y</a>' } }, menu('reports/q9')] }));
     assert.deepEqual(await findBrokenReferences(dir), [
