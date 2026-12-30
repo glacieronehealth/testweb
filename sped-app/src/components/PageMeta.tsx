@@ -13,12 +13,25 @@ import { pageMeta } from '../pages/pageMeta.ts';
 // Keeps the tab title and the meta description in step with the shown page. Renders nothing.
 // A missing page keeps the site's own title and description.
 const PageMeta = observer(() => {
-    const { contentStore, siteStore } = useStores();
-    const { title, description } = pageMeta(contentStore.notFound ? null : contentStore.root, siteStore.config);
+    const { contentStore, siteStore, i18nStore } = useStores();
+    const { title, description, lang } = pageMeta(
+        contentStore.notFound ? null : contentStore.root,
+        siteStore.config,
+        i18nStore.entries,
+        contentStore.pageId,
+    );
 
     useEffect(() => {
         document.title = title;
     }, [title]);
+
+    useEffect(() => {
+        if (lang === '') {
+            document.documentElement.removeAttribute('lang');
+        } else {
+            document.documentElement.lang = lang;
+        }
+    }, [lang]);
 
     useEffect(() => {
         let tag = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
